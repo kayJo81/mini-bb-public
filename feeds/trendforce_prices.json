@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T19:07:51+09:00",
+ "updated": "2026-11-30T19:37:51+09:00",
  "source": "TrendForce(DRAMeXchange) 공개 가격표",
  "note": "공식 데이터가 아니며 지연될 수 있어요. 점의 날짜는 페이지의 Last Update 날짜, s 는 계약가 세션(예 2H Sep).",
  "series": {
@@ -81,7 +81,7 @@
     {"t":"2026-11-25","s":"","avg":12.375,"high":12.9,"low":10.8,"chg":-0.8},
     {"t":"2026-11-26","s":"","avg":12.288,"high":12.7,"low":10.6,"chg":-0.7},
     {"t":"2026-11-27","s":"","avg":12.2,"high":12.7,"low":10.6,"chg":-0.72},
-    {"t":"2026-11-30","s":"","avg":12.138,"high":12.5,"low":10.5,"chg":-0.51}
+    {"t":"2026-11-30","s":"","avg":12.1,"high":12.5,"low":10.5,"chg":-0.82}
   ]},
   "dram_spot:DDR4 8Gb (1Gx8) 3200": {"name":"DDR4 8Gb (1Gx8) 3200","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":46.036,"high":83.0,"low":25.8,"chg":-0.46},
@@ -141,7 +141,7 @@
     {"t":"2026-11-25","s":"","avg":13.735,"high":21.0,"low":9.35,"chg":-0.26},
     {"t":"2026-11-26","s":"","avg":13.707,"high":21.0,"low":9.25,"chg":-0.2},
     {"t":"2026-11-27","s":"","avg":13.765,"high":22.0,"low":9.2,"chg":0.42},
-    {"t":"2026-11-30","s":"","avg":13.765,"high":22.0,"low":9.15,"chg":0.0}
+    {"t":"2026-11-30","s":"","avg":13.765,"high":22.5,"low":9.15,"chg":0.0}
   ]},
   "dram_contract:DDR5 8GB SO-DIMM": {"name":"DDR5 8GB SO-DIMM","group":"dram_contract","title":"DRAM Contract Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-09-30","s":"2H Sep","avg":133.0,"high":141.0,"low":118.0,"chg":0.0},
