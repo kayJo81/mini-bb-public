@@ -49,7 +49,8 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # PDF용 글꼴·브라우저 설치가 느린 날 15분을 넘겨 일일 메일이 빠진 적이 있어(12/4) 25분으로
+    timeout-minutes: 25
     env:
       HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
