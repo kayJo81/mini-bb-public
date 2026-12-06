@@ -30,7 +30,7 @@
 "decided": "2026-12-04",
 "w": {
 "signal|TSLA": -0.0375,
-"signal|MRVL": 0.0375,
+"signal|F": 0.0375,
 "theme|TSM": 0.035,
 "theme|AMAT": 0.0175,
 "theme|LRCX": 0.0175,
@@ -46,7 +46,7 @@
 "exposure": 0.5,
 "why": {
 "signal|TSLA": "뉴스 신호 숏 (2026-12-01)",
-"signal|MRVL": "뉴스 신호 롱 (2026-12-02)",
+"signal|F": "뉴스 신호 롱 (2026-12-04)",
 "theme|TSM": "TSMC 3분기 실적 (10/15) — 매출 467억 달러·6분기 연속 ",
 "theme|AMAT": "TSMC 3분기 실적 (10/15) — 매출 467억 달러·6분기 연속 ",
 "theme|LRCX": "TSMC 3분기 실적 (10/15) — 매출 467억 달러·6분기 연속 ",
