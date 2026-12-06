@@ -60,15 +60,21 @@
   "found": "2026-11-15"
  },
  "UBS Global Technology and AI Conference": {
-  "start": "2026-12-02",
-  "end": "2026-12-03",
+  "start": "2026-12-15",
+  "end": "2026-12-17",
   "year": 2026,
-  "found": "2026-11-22"
+  "found": "2026-12-06"
  },
  "Barclays Global Technology Conference": {
-  "start": "2026-12-02",
-  "end": "2026-12-02",
+  "start": "2026-12-08",
+  "end": "2026-12-10",
   "year": 2026,
-  "found": "2026-11-15"
+  "found": "2026-12-06"
+ },
+ "Nasdaq Investor Conference": {
+  "start": "2026-12-08",
+  "end": "2026-12-10",
+  "year": 2026,
+  "found": "2026-12-06"
  }
 }
