@@ -1134,7 +1134,7 @@ async function fjLive(){
   return ((d||{}).items||[]).map(x=>({...x,s:'fj'}));
 }
 async function wscnLive(){
-  const d=await getJ('https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=50');
+  const d=await getJ('https://api.wscn.net/apiv1/content/lives?channel=global-channel&limit=50');
   return (((d||{}).data||{}).items||[]).map(it=>({ts:+it.display_time||0,h:oneLine(it.title||it.content_text).slice(0,160),
     u:it.uri||'https://wallstreetcn.com/live',s:'wscn',imp:(+it.score||1)>=2})).filter(x=>x.ts&&x.h);
 }

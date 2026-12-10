@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from daily_pdf import KST, render_pdfs  # noqa: E402
 from translate_ko import CJK, MAX_CHARS, translate_batch  # noqa: E402
 
-URL = "https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=100"
+URL = "https://api.wscn.net/apiv1/content/lives?channel=global-channel&limit=100"
 HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 HOURS = 18
 # 구글 번역 실패 시 대체: 터미널 번역 API (Workers AI 무료 한도 때문에 한 번에 최대 200문장)

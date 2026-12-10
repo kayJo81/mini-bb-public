@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wscn_pdf import translate  # noqa: E402
 
 HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
-WSCN = "https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=100"
+WSCN = "https://api.wscn.net/apiv1/content/lives?channel=global-channel&limit=100"
 SINA = "https://zhibo.sina.com.cn/api/zhibo/feed"
 CN_HOURS, FJ_HOURS = 24, 30
 CST = timezone(timedelta(hours=8))

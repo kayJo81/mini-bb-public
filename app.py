@@ -25,7 +25,7 @@ ALPACA_SECRET = os.environ.get("ALPACA_SECRET", "")
 FINNHUB_BASE = "https://finnhub.io/api/v1"
 FINNHUB_URL  = f"{FINNHUB_BASE}/news?category=general&token={FINNHUB_KEY}"
 JUICE_URL    = "https://www.financialjuice.com/feed.ashx?xy=1"
-WSCN_URL     = "https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=30"
+WSCN_URL     = "https://api.wscn.net/apiv1/content/lives?channel=global-channel&limit=30"
 ALPACA_BASE  = "https://data.alpaca.markets/v2"
 NYFED_BASE   = "https://markets.newyorkfed.org/read"
 FRED_BASE    = "https://fred.stlouisfed.org/graph/fredgraph.csv"

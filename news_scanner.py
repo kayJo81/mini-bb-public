@@ -905,7 +905,7 @@ def _fmt_kst(ts):
 DIGEST = re.compile(r"你需要了解|要闻|早餐|晚报|午报|日报|一览|汇总|盘点|速览|week ahead|what to watch|morning brief|calendar", re.I)
 FEED_VIAS = {"FinancialJuice", "월스트리트견문(华尔街见闻)", "동방재부(东方财富) 7x24"}
 FJ_URL = "https://www.financialjuice.com/feed.ashx?xy=1"
-WSCN_URL = "https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=100"
+WSCN_URL = "https://api.wscn.net/apiv1/content/lives?channel=global-channel&limit=100"
 BROWSER_HDR = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
