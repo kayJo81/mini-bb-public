@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T19:37:51+09:00",
+ "updated": "2026-12-10T12:07:50+09:00",
  "source": "TrendForce(DRAMeXchange) 공개 가격표",
  "note": "공식 데이터가 아니며 지연될 수 있어요. 점의 날짜는 페이지의 Last Update 날짜, s 는 계약가 세션(예 2H Sep).",
  "series": {
@@ -28,7 +28,8 @@
     {"t":"2026-12-04","s":"","avg":57.833,"high":71.0,"low":40.0,"chg":-0.8},
     {"t":"2026-12-07","s":"","avg":57.1,"high":70.0,"low":39.0,"chg":-1.27},
     {"t":"2026-12-08","s":"","avg":56.5,"high":70.0,"low":39.0,"chg":-1.05},
-    {"t":"2026-12-09","s":"","avg":56.167,"high":70.0,"low":39.0,"chg":-0.59}
+    {"t":"2026-12-09","s":"","avg":56.167,"high":70.0,"low":39.0,"chg":-0.59},
+    {"t":"2026-12-10","s":"","avg":55.833,"high":70.0,"low":39.0,"chg":-0.6}
   ]},
   "dram_spot:DDR5 16Gb (2Gx8) eTT": {"name":"DDR5 16Gb (2Gx8) eTT","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":30.25,"high":31.5,"low":29.5,"chg":0.0},
@@ -55,7 +56,8 @@
     {"t":"2026-12-04","s":"","avg":30.85,"high":32.0,"low":30.5,"chg":0.0},
     {"t":"2026-12-07","s":"","avg":30.85,"high":32.0,"low":30.5,"chg":0.0},
     {"t":"2026-12-08","s":"","avg":30.85,"high":32.0,"low":30.5,"chg":0.0},
-    {"t":"2026-12-09","s":"","avg":30.8,"high":32.0,"low":30.5,"chg":-0.16}
+    {"t":"2026-12-09","s":"","avg":30.8,"high":32.0,"low":30.5,"chg":-0.16},
+    {"t":"2026-12-10","s":"","avg":30.75,"high":32.0,"low":30.5,"chg":-0.16}
   ]},
   "dram_spot:DDR4 16Gb (2Gx8) 3200": {"name":"DDR4 16Gb (2Gx8) 3200","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":81.679,"high":117.0,"low":45.5,"chg":-0.3},
@@ -82,7 +84,8 @@
     {"t":"2026-12-04","s":"","avg":73.5,"high":104.0,"low":41.0,"chg":-0.51},
     {"t":"2026-12-07","s":"","avg":73.25,"high":102.0,"low":40.5,"chg":-0.34},
     {"t":"2026-12-08","s":"","avg":73.0,"high":102.0,"low":40.5,"chg":-0.34},
-    {"t":"2026-12-09","s":"","avg":72.125,"high":102.0,"low":40.5,"chg":-1.2}
+    {"t":"2026-12-09","s":"","avg":72.125,"high":102.0,"low":40.5,"chg":-1.2},
+    {"t":"2026-12-10","s":"","avg":71.625,"high":102.0,"low":40.5,"chg":-0.69}
   ]},
   "dram_spot:DDR4 16Gb (2Gx8) eTT": {"name":"DDR4 16Gb (2Gx8) eTT","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":13.475,"high":14.5,"low":12.0,"chg":-0.74},
@@ -109,7 +112,8 @@
     {"t":"2026-12-04","s":"","avg":11.725,"high":12.3,"low":10.5,"chg":-0.64},
     {"t":"2026-12-07","s":"","avg":11.625,"high":12.0,"low":10.2,"chg":-0.85},
     {"t":"2026-12-08","s":"","avg":11.525,"high":12.0,"low":10.2,"chg":-0.86},
-    {"t":"2026-12-09","s":"","avg":11.375,"high":11.8,"low":10.2,"chg":-1.3}
+    {"t":"2026-12-09","s":"","avg":11.375,"high":11.8,"low":10.2,"chg":-1.3},
+    {"t":"2026-12-10","s":"","avg":11.263,"high":11.8,"low":10.2,"chg":-0.99}
   ]},
   "dram_spot:DDR4 8Gb (1Gx8) 3200": {"name":"DDR4 8Gb (1Gx8) 3200","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":46.036,"high":83.0,"low":25.8,"chg":-0.46},
@@ -136,7 +140,8 @@
     {"t":"2026-12-04","s":"","avg":41.107,"high":73.0,"low":24.0,"chg":-0.22},
     {"t":"2026-12-07","s":"","avg":41.018,"high":72.0,"low":24.0,"chg":-0.22},
     {"t":"2026-12-08","s":"","avg":40.804,"high":72.0,"low":24.0,"chg":-0.52},
-    {"t":"2026-12-09","s":"","avg":40.696,"high":72.0,"low":24.0,"chg":-0.27}
+    {"t":"2026-12-09","s":"","avg":40.696,"high":72.0,"low":24.0,"chg":-0.27},
+    {"t":"2026-12-10","s":"","avg":40.607,"high":72.0,"low":24.0,"chg":-0.22}
   ]},
   "dram_spot:DDR4 8Gb (1Gx8) eTT": {"name":"DDR4 8Gb (1Gx8) eTT","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":5.82,"high":6.05,"low":5.5,"chg":-1.02},
@@ -163,7 +168,8 @@
     {"t":"2026-12-04","s":"","avg":5.08,"high":5.4,"low":4.85,"chg":-0.98},
     {"t":"2026-12-07","s":"","avg":5.03,"high":5.3,"low":4.8,"chg":-0.98},
     {"t":"2026-12-08","s":"","avg":5.0,"high":5.3,"low":4.8,"chg":-0.6},
-    {"t":"2026-12-09","s":"","avg":4.94,"high":5.2,"low":4.7,"chg":-1.2}
+    {"t":"2026-12-09","s":"","avg":4.94,"high":5.2,"low":4.7,"chg":-1.2},
+    {"t":"2026-12-10","s":"","avg":4.882,"high":5.0,"low":4.6,"chg":-1.17}
   ]},
   "dram_spot:DDR3 4Gb 512Mx8 1600/1866": {"name":"DDR3 4Gb 512Mx8 1600/1866","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":13.972,"high":21.0,"low":9.9,"chg":-0.75},
@@ -190,7 +196,8 @@
     {"t":"2026-12-04","s":"","avg":13.765,"high":22.5,"low":9.15,"chg":0.0},
     {"t":"2026-12-07","s":"","avg":13.765,"high":22.5,"low":9.15,"chg":0.0},
     {"t":"2026-12-08","s":"","avg":13.765,"high":22.5,"low":9.1,"chg":0.0},
-    {"t":"2026-12-09","s":"","avg":13.765,"high":22.5,"low":9.1,"chg":0.0}
+    {"t":"2026-12-09","s":"","avg":13.765,"high":22.5,"low":9.1,"chg":0.0},
+    {"t":"2026-12-10","s":"","avg":13.765,"high":22.5,"low":9.1,"chg":0.0}
   ]},
   "dram_contract:DDR5 8GB SO-DIMM": {"name":"DDR5 8GB SO-DIMM","group":"dram_contract","title":"DRAM Contract Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-09-30","s":"2H Sep","avg":133.0,"high":141.0,"low":118.0,"chg":0.0},
