@@ -59,6 +59,15 @@ tr.strong td{font-weight:700}
 .memo a{color:var(--acc);overflow-wrap:anywhere}
 iframe.emb{width:100%;border:0;display:block;min-height:600px;background:transparent}
 .fx{font-size:11.5px;color:var(--sub);margin-top:2px}
+/* 읽는 포인트(긍정·리스크·체크포인트) */
+.ins{border:.5px solid var(--bd);border-radius:10px;margin:6px 0;background:#fff}
+.ins>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;padding:9px 11px}
+.ins>summary::-webkit-details-marker{display:none}
+.ins .dot{flex:0 0 9px;height:9px;border-radius:50%}.ins .tt{flex:1;min-width:0;font-weight:700;font-size:13px}
+.ins .vv{font-family:var(--mono);font-weight:700;font-size:13px;white-space:nowrap}.ins .ch{color:var(--sub);font-size:11px}
+.ins .bd{padding:0 11px 10px 28px;font-size:12px;color:#374151;line-height:1.55}
+.ins .sm{font-size:11.5px;color:var(--sub);padding:0 11px 8px 28px;margin-top:-4px}
+.insh{font-size:12.5px;font-weight:700;margin:12px 0 2px}.insh.g{color:#166534}.insh.r{color:#b45309}.insh.b{color:#1d4ed8}
 @media(max-width:640px){.wrap{padding:12px}.chips{margin:0 -12px 10px;padding:2px 12px 6px}.fold>summary{padding:12px 14px}.fold>.in{padding:0 14px 12px}.card{padding:12px 14px}}
 </style>
 </head>
@@ -149,6 +158,8 @@ function render(){
       ${tile('영업이익률',fv(opm[last],'pct'),`영업이익 ${fUsdM(op[last])}`)}
       ${tile('순이익',fUsdM(ni[last]),`순이익률 ${fv(nm[last],'pct')}`)}
       ${tile('희석 EPS',fv(eps[last],'usd'),eps[last-4]!=null?`전년 동기 ${fv(eps[last-4],'usd')}`:'')}</div></div>`;
+  // 1.5) 읽는 포인트(자동): 긍정·리스크·체크포인트
+  h+=fold('ins','🧭 읽는 포인트 <span class="hsub" style="font-weight:500">긍정·리스크·체크포인트 (자동 생성)</span>',insights(D,M,rev,yoy,gm,opm,nm,last,ql),true);
   // 2) 분기 실적: 매출 막대 + 이익률 선 + 표
   h+=fold('fin','📈 분기 실적',`<p class="note">최근 ${n}개 분기 · 막대를 누르면 그 분기 숫자가 아래에 나와요 · 금액은 억 달러</p>
     <h3 style="margin-top:4px">매출 (십억 달러)</h3><div class="chart" id="cRev"></div><div class="cap" id="capRev">막대를 눌러 보세요</div>
@@ -175,6 +186,54 @@ function render(){
   if(D.kpis.length)kpiTable(q,ql);
   document.querySelectorAll('#corner .tw').forEach(t=>{t.scrollLeft=t.scrollWidth;});
   if(D.ticker==='TSLA')embedInit();
+}
+// ── 읽는 포인트: 이 화면의 숫자만으로 규칙에 따라 만든 점검 신호(투자 판단이 아니라 '볼 곳' 표시) ──
+function insights(D,M,rev,yoy,gm,opm,nm,L,ql){
+  const q=D.quarters,v=k=>((M[k]||{}).v)||[],op=v('op_income'),ni=v('net_income'),eps=v('eps_diluted'),fcf=v('fcf'),capex=v('capex'),rnd=v('rnd');
+  const P=[],R=[],C=[];
+  const item=(arr,c,title,val,sm,why)=>arr.push({c,title,val,sm,why});
+  const pp=(a,b)=>a==null||b==null?null:a-b;
+  const fpp=x=>x==null?'–':(x>0?'+':x<0?MINUS:'')+Math.abs(x).toFixed(1)+'%p';
+  const lab=i=>esc(q[i].label);
+  const y1=L>=1?yoy[L-1]:null;
+  // ── 긍정 ──
+  if(yoy[L]!=null&&yoy[L]>=10)item(P,'g','매출 성장',pc(yoy[L]),`전년 동기 대비${y1!=null?` · 직전 분기 ${pc(y1)}`:''}`,`${lab(L)} 매출 ${fUsdM(rev[L])}, 전년 동기 ${fUsdM(rev[L-4])}.${y1!=null&&yoy[L]>y1+2?' 직전 분기보다 성장률이 더 높아요(가속).':''}`);
+  const maxRev=Math.max(...rev.filter(x=>x!=null));
+  if(rev[L]!=null&&rev[L]>=maxRev&&q.length>=8)item(P,'g','매출 최고치',fUsdM(rev[L]),`표시된 ${q.length}개 분기 중 최대`,`${lab(L)} 매출이 이 화면의 ${q.length}개 분기 중 가장 커요.`);
+  const dOpm=pp(opm[L],opm[L-4]);
+  if(dOpm!=null&&dOpm>=1&&opm[L]>0)item(P,'g','영업이익률 개선',fv(opm[L],'pct'),`전년 동기 ${fv(opm[L-4],'pct')} (${fpp(dOpm)})`,`영업이익 ${fUsdM(op[L])} ÷ 매출 ${fUsdM(rev[L])}.`);
+  if(op[L]>0&&op[L-1]!=null&&op[L-1]<=0)item(P,'g','영업이익 흑자 전환',fUsdM(op[L]),`직전 분기 ${fUsdM(op[L-1])}`,`${lab(L)} 영업이익이 적자에서 흑자로 바뀌었어요.`);
+  if(eps[L]!=null&&eps[L-4]!=null&&eps[L-4]>0&&eps[L]/eps[L-4]-1>=0.15)item(P,'g','희석 EPS 증가',pc((eps[L]/eps[L-4]-1)*100),`${fv(eps[L],'usd')} (전년 ${fv(eps[L-4],'usd')})`,'회계기준(GAAP) 희석 EPS 기준이에요.');
+  if(fcf[L]!=null&&rev[L]&&fcf[L]/rev[L]*100>=20)item(P,'g','잉여현금흐름 두터움',fUsdM(fcf[L]),`매출의 ${(fcf[L]/rev[L]*100).toFixed(0)}%`,'영업현금흐름에서 설비투자를 뺀 값이 매출의 20% 이상이에요.');
+  const segs=D.segments.filter(s=>!s.exclude_from_sum&&!/^\s/.test(s.name));
+  const gs=segs.map(s=>({s,y:yoyOf(s.v,L),sh:rev[L]&&s.v[L]>0?s.v[L]/rev[L]*100:null})).filter(x=>x.y!=null&&x.sh!=null&&x.sh>=10&&x.y>=25).sort((a,b)=>b.y-a.y)[0];
+  if(gs)item(P,'g','사업 성장 주도',pc(gs.y),`${esc(gs.s.name.trim())} · 매출 비중 ${gs.sh.toFixed(0)}%`,`${fUsdM(gs.s.v[L])}, 전년 동기 ${fUsdM(gs.s.v[L-4])}.`);
+  // ── 리스크 ──
+  if(yoy[L]!=null&&yoy[L]>=0&&y1!=null&&y1-yoy[L]>=5)item(R,'a','매출 성장 둔화',pc(yoy[L]),`직전 분기 ${pc(y1)} (${fpp(yoy[L]-y1)})`,'전년 동기 대비 성장률이 직전 분기보다 5%p 이상 낮아졌어요.');
+  if(yoy[L]!=null&&yoy[L]<0)item(R,'a','매출 감소',pc(yoy[L]),`${fUsdM(rev[L])} (전년 ${fUsdM(rev[L-4])})`,'전년 동기보다 매출이 줄었어요.');
+  if(dOpm!=null&&dOpm<=-1)item(R,'a','영업이익률 하락',fv(opm[L],'pct'),`전년 동기 ${fv(opm[L-4],'pct')} (${fpp(dOpm)})`,`영업이익 ${fUsdM(op[L])}.`);
+  const dQ=pp(gm[L],gm[L-1]);
+  if(dQ!=null&&dQ<=-1.5)item(R,'a','총이익률 하락(전분기 대비)',fv(gm[L],'pct'),`직전 분기 ${fv(gm[L-1],'pct')} (${fpp(dQ)})`,'원가·제품 믹스 영향일 수 있어요(회사 설명은 메모·출처 참고).');
+  if(op[L]!=null&&op[L]<0)item(R,'a','영업적자',fUsdM(op[L]),`매출 ${fUsdM(rev[L])}`,'영업이익이 마이너스예요.');
+  if(ni[L]!=null&&ni[L]<0&&!(op[L]<0))item(R,'a','순적자(영업은 흑자)',fUsdM(ni[L]),`영업이익 ${fUsdM(op[L])}`,'평가손익·세금 등 영업 외 요인일 수 있어요(메모의 일회성 항목 참고).');
+  if(op[L]>0&&ni[L]!=null&&Math.abs(ni[L]-op[L])/op[L]>0.3&&ni[L]>=0)item(R,'a','영업이익과 순이익 괴리',`${fUsdM(op[L])} → ${fUsdM(ni[L])}`,`차이 ${fUsdM(ni[L]-op[L])}`,'영업 외 손익·세금이 커서 순이익만 보면 오해할 수 있어요.');
+  if(rnd[L]!=null&&rnd[L-4]>0&&yoy[L]!=null&&(rnd[L]/rnd[L-4]-1)*100-yoy[L]>=15)item(R,'a','연구개발비가 매출보다 빨리 증가',pc((rnd[L]/rnd[L-4]-1)*100),`매출 ${pc(yoy[L])}`,`R&D ${fUsdM(rnd[L])}, 전년 동기 ${fUsdM(rnd[L-4])}.`);
+  if(capex[L]!=null&&capex[L-4]>0&&rev[L]&&capex[L]/capex[L-4]-1>=0.5&&capex[L]/rev[L]*100>=10)item(R,'a','설비투자 부담',fUsdM(capex[L]),`매출의 ${(capex[L]/rev[L]*100).toFixed(0)}% · 전년비 ${pc((capex[L]/capex[L-4]-1)*100)}`,'투자가 빠르게 늘어요. 이익이 따라오는지 확인이 필요해요.');
+  const inv=D.kpis.find(k=>/재고자산/.test(k.name)&&k.unit==='usd_m');
+  if(inv&&inv.v[L]!=null&&inv.v[L-4]>0&&yoy[L]!=null&&(inv.v[L]/inv.v[L-4]-1)*100-yoy[L]>=15)item(R,'a','재고가 매출보다 빨리 증가',pc((inv.v[L]/inv.v[L-4]-1)*100),`매출 ${pc(yoy[L])} · 재고 ${fUsdM(inv.v[L])}`,'재고 증가율이 매출 증가율을 15%p 넘게 앞서요(수요 둔화·원가·선매입 가능성).');
+  const top=segs.map(s=>({s,sh:rev[L]&&s.v[L]>0?s.v[L]/rev[L]*100:null})).filter(x=>x.sh!=null).sort((a,b)=>b.sh-a.sh)[0];
+  if(top&&top.sh>=75)item(R,'a','한 사업에 매출 쏠림',top.sh.toFixed(0)+'%',esc(top.s.name.trim()),'매출의 4분의 3 이상이 한 사업이라 그 사업 변화에 실적이 크게 좌우돼요.');
+  // ── 체크포인트: 이 파일의 사건·유의점에서 최신 분기·미확정 항목만 ──
+  const lastQ=q[L].label;
+  const shortT=(t,n)=>{t=String(t).replace(/^\[[^\]]*\]\s*/,'');const k=t.indexOf(':');return k>0&&k<=n+6?esc(t.slice(0,k)):esc(t.slice(0,n))+(t.length>n?'…':'');};
+  (D.events||[]).filter(e=>e.quarter===lastQ).slice(0,3).forEach(e=>item(C,'b',shortT(e.text,30),lab(L),'',esc(e.text)));
+  (D.caveats||[]).filter(c=>/(10-Q|10-K)[^.]*(대조 전|미제출|아직|대기|제출 전)|확인 못|못 채워|값을 못/.test(c)).slice(0,3).forEach(c=>item(C,'b',shortT(c,30),'확인 필요','',esc(c)));
+  if(rev[L-3]!=null)item(C,'b','다음 분기 비교 기준','',`전년 동기 매출 ${fUsdM(rev[L-3])}`,`다음 분기 전년비는 ${q[L-3]?lab(L-3):''}(${fUsdM(rev[L-3])})을 기준으로 계산돼요. 이번 분기 전년비 ${pc(yoy[L])}와 비교해 보세요.`);
+  const row=it=>{const col=it.c==='g'?'#16a34a':it.c==='a'?'#f59e0b':'#2563eb';
+    return `<details class="ins"><summary><span class="dot" style="background:${col}"></span><span class="tt">${it.title}</span><span class="vv">${it.val||''}</span><span class="ch">▾</span></summary>${it.sm?`<div class="sm">${it.sm}</div>`:''}<div class="bd">${it.why}</div></details>`;};
+  const sec=(cls,t,a,none)=>`<div class="insh ${cls}">${t}</div>${a.length?a.map(row).join(''):`<div class="hsub" style="padding:2px 4px">${none}</div>`}`;
+  return `<p class="note">이 화면의 숫자(최신 분기 ${lab(L)})만으로 규칙에 따라 자동 계산한 <b>점검 신호</b>예요. 해석·투자 판단이 아니라 어디를 볼지 알려 주는 표시이고, 항목을 누르면 계산 근거가 나와요. 이 규칙으로 안 잡히는 변화도 있어요.</p>`+
+    sec('g','🟢 긍정적인 점',P,'뚜렷한 긍정 신호가 규칙에 잡히지 않았어요.')+sec('r','🟠 리스크',R,'규칙에 잡힌 리스크 신호가 없어요.')+sec('b','🔵 체크포인트',C,'따로 표시할 항목이 없어요.');
 }
 // ── 매출 막대 (+ 전년비) ──
 function revChart(q,rev,yoy,ql){
