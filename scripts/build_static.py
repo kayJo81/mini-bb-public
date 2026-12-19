@@ -63,10 +63,6 @@ def main():
     import shutil
     for fn in os.listdir(os.path.join(ROOT, "pwa")):
         shutil.copy(os.path.join(ROOT, "pwa", fn), os.path.join(args.out, fn))
-    # @jukan05 수동 피드 (feeds/jukan.json → briefings/jukan.json)
-    jk = os.path.join(ROOT, "feeds", "jukan.json")
-    if os.path.exists(jk):
-        shutil.copy(jk, os.path.join(out_b, "jukan.json"))
     # 중간선거 개표 피드 (feeds/midterm.json → briefings/midterm.json; 화면은 저장소 원본을 먼저 읽음)
     mt = os.path.join(ROOT, "feeds", "midterm.json")
     if os.path.exists(mt):
