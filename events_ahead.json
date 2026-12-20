@@ -54,16 +54,16 @@
   "found": "2026-11-29"
  },
  "AWS re:Invent": {
-  "start": "2026-12-15",
-  "end": "2026-12-18",
+  "start": "2026-12-31",
+  "end": "2027-01-01",
   "year": 2026,
-  "found": "2026-12-13"
+  "found": "2026-12-20"
  },
  "UBS Global Technology and AI Conference": {
-  "start": "2026-12-15",
-  "end": "2026-12-17",
+  "start": "2027-01-01",
+  "end": "2027-01-01",
   "year": 2026,
-  "found": "2026-12-06"
+  "found": "2026-12-20"
  },
  "Barclays Global Technology Conference": {
   "start": "2026-12-08",
@@ -76,5 +76,11 @@
   "end": "2026-12-10",
   "year": 2026,
   "found": "2026-12-06"
+ },
+ "CES": {
+  "start": "2027-01-06",
+  "end": "2027-01-07",
+  "year": 2026,
+  "found": "2026-12-20"
  }
 }
