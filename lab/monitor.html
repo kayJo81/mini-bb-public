@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미니 블벅 랩 · 24시간 시장 모니터</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--pn:#0b0b0b;--bd:#2a2a2a;--or:#ffa028;--tx:#e5e7eb;--sub:#8b8f98;--up:#22c55e;--dn:#ef4444;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);overflow-x:hidden}
+body{font:12px/1.45 var(--mono)}
+a{color:var(--or);text-decoration:none}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--bd);background:#050505;position:sticky;top:0;z-index:5}
+.top b{color:var(--or);font-size:14px}.top .sp{flex:1}
+.disc{padding:6px 10px;font-size:11px;color:#cbd5e1;background:#1a1405;border-bottom:1px solid #3a2a08;line-height:1.5}
+.disc b{color:var(--or)}
+.live{font-size:11px;color:var(--sub)}.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:4px}.live.ok i{background:var(--up)}
+.grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:6px;padding:6px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--bd);min-width:0}
+.pn h3{margin:0;padding:4px 8px;font-size:11px;font-weight:700;color:#000;background:var(--or);display:flex;justify-content:space-between;gap:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:6px;border-bottom:1px solid var(--bd)}
+.tabs button{font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);padding:3px 8px;cursor:pointer}
+.tabs button.on{background:var(--or);color:#000;border-color:var(--or);font-weight:700}
+.go{display:flex;border-bottom:1px solid var(--bd)}.go input{flex:1;min-width:0;background:#000;color:var(--or);border:0;padding:6px 8px;font:inherit;font-size:13px;outline:none}
+.go button{background:#16a34a;color:#fff;border:0;padding:0 12px;font:inherit;font-weight:700;cursor:pointer}
+.tw{max-height:520px;overflow:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:#111;color:var(--sub);font-weight:500;text-align:right;padding:3px 6px;font-size:11px;white-space:nowrap}
+td{padding:2px 6px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.r{cursor:pointer}tr.r:hover{background:#161616}tr.r.sel{background:#1f1608;outline:1px solid var(--or)}
+td .nm{color:var(--tx);font-weight:700}td .ko{color:var(--sub);font-size:10px;margin-left:4px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.cb{background:#14532d}.cr{background:#7f1d1d}
+.hd{padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border-bottom:1px solid var(--bd)}
+.hd .t{font-size:16px;font-weight:700;color:var(--or)}.hd .p{font-size:22px;font-weight:700}
+.hd .m{color:var(--sub);font-size:11px}.hd .m b{color:var(--tx);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--bd)}
+.stats div{background:var(--pn);padding:5px 8px}.stats .k{color:var(--sub);font-size:10px}.stats .v{font-size:13px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+@media(max-width:700px){.two{grid-template-columns:1fr}}
+.ob td{padding:1px 6px;position:relative}
+.ob .bar{position:absolute;top:0;bottom:0;right:0;opacity:.28}
+.ob .a .bar{background:var(--dn)}.ob .b .bar{background:var(--up)}
+.ob td>span{position:relative}
+.cv{display:block;width:100%;height:230px}
+.rng{display:flex;gap:4px;padding:4px 6px}.rng button{font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);padding:2px 8px;cursor:pointer}.rng button.on{background:var(--or);color:#000;border-color:var(--or)}
+.al{padding:4px 8px;max-height:120px;overflow:auto;font-size:11px}.al div{padding:1px 0;color:#fde68a}
+.ft{padding:8px 10px;color:var(--sub);font-size:10.5px;line-height:1.6}
+.err{padding:14px;color:var(--dn)}
+.wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="top"><b>▮ 24시간 시장 모니터</b><span class="live" id="lv"><i></i><span id="lvt">연결 중…</span></span><span class="sp"></span><a href="./">← 랩 메인</a></div>
+<div class="disc"><b>꼭 읽어 주세요 ·</b> 여기 가격은 <b>하이퍼리퀴드(Hyperliquid)에서 24시간 거래되는 “주식 선물(perp)”</b> 가격이에요. 실제 주가를 따라가지만 <b>공식 거래소 시세가 아니고</b>, 거래가 얇은 종목은 실제 주가와 어긋날 수 있어요. <b>앤트로픽·오픈AI·스페이스X 같은 비상장 종목</b>은 주식이 아니라 거래소가 만든 추정 가격 상품이라 더 조심해서 보세요. 투자 조언이 아닙니다.</div>
+
+<div class="grid">
+  <section class="pn">
+    <h3><span>종목 보드</span><span id="cnt"></span></h3>
+    <div class="go"><input id="q" placeholder="티커 입력 (예: NVDA, ANT, GOLD)" autocomplete="off" spellcheck="false"><button id="go">GO</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="tw"><table id="bd"><thead><tr><th>종목</th><th>현재가</th><th>24h</th><th>거래대금</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="pn" id="det"><div class="err" style="color:var(--sub)">불러오는 중…</div></section>
+
+  <section class="pn wide">
+    <h3><span>상승·하락 상위 (24시간)</span><span>거래대금 $2M 이상</span></h3>
+    <div class="two"><div><table id="gn"></table></div><div><table id="ls"></table></div></div>
+  </section>
+</div>
+<div class="ft">
+  가격·호가·체결: Hyperliquid 공개 API(<code>api.hyperliquid.xyz</code>, 주식 선물 시장 “xyz”). 브라우저가 직접 가져오며 서버에 저장하지 않아요. 보드 5초·선택 종목 호가/체결 3초 (요청이 몰리면 15초 쉬어요)·차트 30초마다 갱신.<br>
+  거래량 가중평균(VWAP)·체결 평균 크기·큰 체결 알림은 이 화면이 체결 데이터로 직접 계산한 값(계산)이에요. 알림은 이 화면을 연 뒤 본 체결만 대상이에요.
+</div>
+
+<script>
+const API='https://api.hyperliquid.xyz/info', DEX='xyz';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let BUSY={},COOL=0;
+async function hl(body){if(Date.now()<COOL)throw new Error('cool');const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(r.status===429){COOL=Date.now()+15000;throw new Error(429);}if(!r.ok)throw new Error(r.status);return r.json();}
+const nf=(v,d=2)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function px(v){v=+v;if(!isFinite(v))return '–';return v>=1000?nf(v,1):v>=10?nf(v,2):v>=1?nf(v,3):nf(v,4);}
+const usd=v=>{v=+v;if(!isFinite(v))return '–';const a=Math.abs(v);return '$'+(a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(1)+'M':a>=1e3?(v/1e3).toFixed(1)+'K':v.toFixed(0));};
+const sg=v=>v>0?'up':v<0?'dn':'';
+const pc=v=>v==null?'–':(v>0?'+':'')+v.toFixed(2)+'%';
+const hm=t=>{const d=new Date(t);return d.toLocaleTimeString('en-GB',{hour12:false});};
+
+/* 한글 이름(없으면 티커만) */
+const KO={NVDA:'엔비디아',TSLA:'테슬라',AAPL:'애플',MSFT:'마이크로소프트',GOOGL:'알파벳',AMZN:'아마존',META:'메타',AMD:'AMD',MU:'마이크론',AVGO:'브로드컴',MRVL:'마벨',TSM:'TSMC',INTC:'인텔',ORCL:'오라클',PLTR:'팔란티어',COIN:'코인베이스',MSTR:'스트래티지',HOOD:'로빈후드',CRCL:'서클',NFLX:'넷플릭스',COST:'코스트코',LLY:'일라이릴리',DELL:'델',ARM:'ARM',ASML:'ASML',AMAT:'어플라이드',LRCX:'램리서치',QCOM:'퀄컴',SNDK:'샌디스크',WDC:'웨스턴디지털',STX:'시게이트',SMCI:'슈퍼마이크로',CRWV:'코어위브',NBIS:'네비우스',IREN:'아이렌',SKHX:'SK하이닉스',SMSN:'삼성전자',HYUNDAI:'현대차',KIOXIA:'키옥시아',SOFTBANK:'소프트뱅크',
+ ANT:'앤트로픽(비상장)',OPENAI:'오픈AI(비상장)',SPCX:'스페이스X(비상장)',CBRS:'세레브라스',DEEPSEEK:'딥시크',MINIMAX:'미니맥스',ZHIPU:'즈푸',UNITREE:'유니트리',SHEIN:'쉬인',CXMT:'CXMT',YMTC:'YMTC',
+ GOLD:'금',SILVER:'은',COPPER:'구리',PLATINUM:'백금',PALLADIUM:'팔라듐',BRENTOIL:'브렌트유',CL:'WTI유',NATGAS:'천연가스',TTF:'유럽가스',URANIUM:'우라늄',ALUMINIUM:'알루미늄',CORN:'옥수수',WHEAT:'밀',
+ XYZ100:'나스닥100',SP500:'S&P500',JP225:'닛케이225',KR200:'코스피200',NIFTY:'니프티(인도)',IBOV:'브라질 보베스파',VIX:'VIX',DXY:'달러지수',EUR:'유로',JPY:'엔',GBP:'파운드',KRW:'원',
+ EWY:'한국ETF',EWJ:'일본ETF',EWT:'대만ETF',EWZ:'브라질ETF',SMH:'반도체ETF',SOXL:'반도체3배',SOXS:'반도체-3배',TQQQ:'나스닥3배',TLT:'美장기채',XLE:'에너지ETF',MAGS:'M7 ETF',DRAM:'D램',H100:'H100 렌탈'};
+const GROUPS=[
+ ['대형 기술주',['NVDA','AAPL','MSFT','GOOGL','AMZN','META','TSLA','NFLX','ORCL','PLTR']],
+ ['반도체·AI',['NVDA','AVGO','AMD','MU','TSM','MRVL','INTC','ARM','ASML','AMAT','LRCX','QCOM','SNDK','WDC','STX','SKHX','SMSN','DELL','SMCI','CRWV','NBIS','IREN','DRAM','H100']],
+ ['비상장·AI',['ANT','OPENAI','SPCX','CBRS','DEEPSEEK','MINIMAX','ZHIPU','UNITREE','SHEIN','CXMT','YMTC']],
+ ['지수·환율',['XYZ100','SP500','JP225','KR200','NIFTY','IBOV','VIX','DXY','EUR','JPY','GBP','KRW','EWY','EWJ','EWT','EWZ']],
+ ['원자재',['GOLD','SILVER','COPPER','PLATINUM','PALLADIUM','BRENTOIL','CL','NATGAS','TTF','URANIUM','ALUMINIUM','CORN','WHEAT']],
+ ['전체',null]];
+let ST={meta:[],ctx:[],by:{},grp:0,sel:'NVDA',loaded:false,trades:[],big:[],vol:{},seen:new Set(),range:'1h',candles:[]};
+
+function rowsFor(){
+  const g=GROUPS[ST.grp][1];const all=ST.meta.map((u,i)=>({n:u.name.replace(DEX+':',''),c:ST.ctx[i]})).filter(x=>x.c&&+x.c.markPx>0);
+  let r=g?g.map(n=>all.find(x=>x.n===n)).filter(Boolean):all.sort((a,b)=>+b.c.dayNtlVlm-+a.c.dayNtlVlm);
+  return r;}
+function chg(c){const p=+c.prevDayPx,m=+c.markPx;return p>0?(m/p-1)*100:null;}
+function drawBoard(){
+  const r=rowsFor();$('cnt').textContent=r.length+'종목';
+  $('bd').tBodies[0].innerHTML=r.map(x=>{const ch=chg(x.c);return `<tr class="r${x.n===ST.sel?' sel':''}" data-n="${x.n}"><td><span class="nm">${esc(x.n)}</span><span class="ko">${esc(KO[x.n]||'')}</span></td><td>${px(x.c.markPx)}</td><td class="${sg(ch)}">${pc(ch)}</td><td>${usd(x.c.dayNtlVlm)}</td></tr>`}).join('');
+}
+function drawMovers(){
+  const all=ST.meta.map((u,i)=>({n:u.name.replace(DEX+':',''),c:ST.ctx[i]})).filter(x=>x.c&&+x.c.dayNtlVlm>=2e6&&chg(x.c)!=null);
+  all.sort((a,b)=>chg(b.c)-chg(a.c));
+  const t=(a,id,h)=>$(id).innerHTML=`<tr><th>${h}</th><th>현재가</th><th>24h</th></tr>`+a.map(x=>`<tr class="r" data-n="${x.n}"><td><span class="nm">${x.n}</span><span class="ko">${esc(KO[x.n]||'')}</span></td><td>${px(x.c.markPx)}</td><td class="${sg(chg(x.c))}">${pc(chg(x.c))}</td></tr>`).join('');
+  t(all.slice(0,8),'gn','상승');t(all.slice(-8).reverse(),'ls','하락');
+}
+function pick(n){n=n.trim().toUpperCase().replace(/^XYZ:/,'');
+  if(!ST.by[n]){const m=document.getElementById('q');m.style.color='#ef4444';setTimeout(()=>m.style.color='',700);
+    return;}
+  ST.sel=n;ST.trades=[];ST.vol={};ST.seen=new Set();ST.big=[];ST.candles=[];buildDet();drawBoard();loadDetail();loadCandles();}
+function buildDet(){
+  const n=ST.sel;$('det').innerHTML=`
+  <div class="hd"><span class="t">${esc(n)} <span class="m">${esc(KO[n]||'')}</span></span><span class="p" id="dp">–</span><span id="dc"></span><span class="m" id="dm"></span></div>
+  <div class="stats" id="st"></div>
+  <div class="rng" id="rg">${['15m','1h','4h','1d'].map(r=>`<button data-r="${r}" class="${r===ST.range?'on':''}">${{'15m':'15분봉','1h':'1시간봉','4h':'4시간봉','1d':'일봉'}[r]}</button>`).join('')}</div>
+  <canvas class="cv" id="cv"></canvas>
+  <div class="two">
+    <div><h3 style="background:#222;color:var(--or)">호가창</h3><table class="ob" id="ob"></table></div>
+    <div><h3 style="background:#222;color:var(--or)">실시간 체결</h3><div class="tw" style="max-height:290px"><table id="tr"></table></div></div>
+  </div>
+  <h3 style="background:#222;color:var(--or)">큰 체결 알림 ($25K 이상)</h3><div class="al" id="al"><div style="color:var(--sub)">이 화면을 연 뒤 들어온 큰 체결이 여기 쌓여요.</div></div>`;
+  $('rg').onclick=e=>{const r=e.target.dataset.r;if(!r)return;ST.range=r;[...$('rg').children].forEach(b=>b.classList.toggle('on',b.dataset.r===r));loadCandles();};
+  drawHead();
+}
+function drawHead(){
+  const i=ST.meta.findIndex(u=>u.name===DEX+':'+ST.sel);if(i<0)return;const c=ST.ctx[i];if(!c)return;const ch=chg(c);
+  $('dp').textContent=px(c.markPx);$('dc').innerHTML=`<span class="${sg(ch)}">${pc(ch)}</span>`;
+  const prem=c.oraclePx>0?(+c.markPx/+c.oraclePx-1)*100:null;
+  $('dm').innerHTML=`기준가(오라클) <b>${px(c.oraclePx)}</b> · 괴리 <b>${prem==null?'–':pc(prem)}</b>`;
+  const v=ST.vol,tv=v.v||0,vw=tv>0?v.pv/tv:null;
+  $('st').innerHTML=[['24h 거래대금',usd(c.dayNtlVlm)],['미결제약정',usd(+c.openInterest*+c.markPx)],['펀딩(1h)',pc(+c.funding*100)],
+    ['이 화면 VWAP(계산)',vw?px(vw):'–'],['본 체결 수(계산)',v.n||0],['체결 평균 크기(계산)',v.n?usd(tv/v.n):'–']].map(([k,x])=>`<div><div class="k">${k}</div><div class="v">${x}</div></div>`).join('');
+}
+async function loadBoard(){
+  try{const [m,c]=await hl({type:'metaAndAssetCtxs',dex:DEX});ST.meta=m.universe;ST.ctx=c;ST.by={};m.universe.forEach((u,i)=>{if(c[i]&&+c[i].markPx>0)ST.by[u.name.replace(DEX+':','')]=1;});
+    if(!ST.loaded){ST.loaded=true;buildDet();loadDetail();loadCandles();}
+    drawBoard();drawMovers();drawHead();$('lv').className='live ok';$('lvt').textContent='실시간 · '+hm(Date.now());
+  }catch(e){$('lv').className='live';$('lvt').textContent=Date.now()<COOL?'요청이 몰려 잠시 쉬는 중…':'연결 실패 — 잠시 후 다시 시도해요';}
+}
+async function loadDetail(){
+  if(!ST.loaded)return;const n=ST.sel,coin=DEX+':'+n;
+  try{const [b,t]=await Promise.all([hl({type:'l2Book',coin}),hl({type:'recentTrades',coin})]);if(n!==ST.sel)return;
+    drawBook(b);ingest(t.slice().sort((a,b)=>a.time-b.time),n);drawTrades();drawHead();drawAlerts();
+  }catch(e){}
+}
+function drawBook(b){
+  const A=(b.levels[1]||[]).slice(0,8).reverse(),B=(b.levels[0]||[]).slice(0,8);const mx=Math.max(1,...A.map(x=>+x.sz),...B.map(x=>+x.sz));
+  const row=(x,k)=>`<tr class="${k}"><td class="${k==='a'?'dn':'up'}"><span>${px(x.px)}</span></td><td><span>${nf(+x.sz,+x.sz<10?2:0)}</span><div class="bar" style="width:${(+x.sz/mx*100).toFixed(0)}%"></div></td></tr>`;
+  $('ob').innerHTML=`<tr><th style="text-align:left">가격</th><th>수량</th></tr>`+A.map(x=>row(x,'a')).join('')+B.map(x=>row(x,'b')).join('');
+}
+function ingest(ts,n){
+  for(const t of ts){if(ST.seen.has(t.tid))continue;ST.seen.add(t.tid);
+    const p=+t.px,s=+t.sz,v=p*s;ST.vol.v=(ST.vol.v||0)+v;ST.vol.pv=(ST.vol.pv||0)+v*p;ST.vol.n=(ST.vol.n||0)+1;
+    ST.trades.push(t);if(ST.ready&&v>=25000)ST.big.unshift({t:t.time,s:t.side,p,v,n});}
+  ST.ready=true;if(ST.trades.length>200)ST.trades=ST.trades.slice(-200);if(ST.big.length>40)ST.big.length=40;
+}
+function drawTrades(){
+  const a=ST.trades.slice(-40).reverse();
+  $('tr').innerHTML=`<tr><th>시간</th><th>가격</th><th>금액</th></tr>`+a.map(t=>{const v=+t.px*+t.sz;return `<tr class="${v>=25000?(t.side==='B'?'cb':'cr'):''}"><td>${hm(t.time)}</td><td class="${t.side==='B'?'up':'dn'}">${px(t.px)}</td><td>${usd(v)}</td></tr>`}).join('');
+}
+function drawAlerts(){if(!ST.big.length)return;$('al').innerHTML=ST.big.map(x=>`<div>${hm(x.t)} · ${x.n} ${x.s==='B'?'매수':'매도'} ${usd(x.v)} @ ${px(x.p)}</div>`).join('');}
+const RMS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5},NB={'15m':96,'1h':120,'4h':120,'1d':120};
+async function loadCandles(){
+  if(!ST.loaded)return;const n=ST.sel,r=ST.range,now=Date.now();
+  try{const c=await hl({type:'candleSnapshot',req:{coin:DEX+':'+n,interval:r,startTime:now-RMS[r]*NB[r],endTime:now}});if(n!==ST.sel||r!==ST.range)return;ST.candles=c;drawChart();}catch(e){}
+}
+function drawChart(){
+  const cv=$('cv');if(!cv)return;const d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;
+  const g=cv.getContext('2d');g.scale(d,d);g.fillStyle='#000';g.fillRect(0,0,W,H);const C=ST.candles;if(C.length<2){g.fillStyle='#8b8f98';g.font='12px monospace';g.fillText('차트 데이터 없음',10,20);return;}
+  const L=4,R=58,T=8,B=16,vh=34,ph=H-T-B-vh;let hi=-1e18,lo=1e18,mv=0;C.forEach(x=>{hi=Math.max(hi,+x.h);lo=Math.min(lo,+x.l);mv=Math.max(mv,+x.v)});
+  const pad=(hi-lo)*.05||hi*.001;hi+=pad;lo-=pad;const Y=v=>T+(hi-v)/(hi-lo)*ph,bw=(W-L-R)/C.length;
+  g.strokeStyle='#1a1a1a';g.fillStyle='#8b8f98';g.font='10px monospace';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(px(v),W-R+4,y+3);}
+  C.forEach((x,i)=>{const o=+x.o,c=+x.c,h=+x.h,l=+x.l,up=c>=o,cx=L+i*bw+bw/2,col=up?'#22c55e':'#ef4444';g.strokeStyle=col;g.fillStyle=col;
+    g.beginPath();g.moveTo(cx,Y(h));g.lineTo(cx,Y(l));g.stroke();const y1=Y(Math.max(o,c)),y2=Y(Math.min(o,c));g.fillRect(cx-Math.max(bw*.35,.6),y1,Math.max(bw*.7,1.2),Math.max(y2-y1,1));
+    g.globalAlpha=.35;const vv=mv?(+x.v/mv)*vh:0;g.fillRect(cx-Math.max(bw*.35,.6),H-B-vv,Math.max(bw*.7,1.2),vv);g.globalAlpha=1;});
+  const last=+C[C.length-1].c,yl=Y(last);g.strokeStyle='#ffa028';g.setLineDash([3,3]);g.beginPath();g.moveTo(L,yl);g.lineTo(W-R,yl);g.stroke();g.setLineDash([]);
+  g.fillStyle='#ffa028';g.fillRect(W-R,yl-7,R,14);g.fillStyle='#000';g.fillText(px(last),W-R+3,yl+3);
+  g.fillStyle='#8b8f98';const f=t=>{const D=new Date(t);const dd=(D.getMonth()+1)+'/'+D.getDate();return ST.range==='1d'?dd:dd+' '+String(D.getHours()).padStart(2,'0')+':'+String(D.getMinutes()).padStart(2,'0')};
+  g.fillText(f(C[0].t),L,H-3);g.fillText(f(C[C.length-1].t),W-R-70,H-3);
+}
+function tabs(){$('tabs').innerHTML=GROUPS.map((g,i)=>`<button data-i="${i}" class="${i===ST.grp?'on':''}">${g[0]}</button>`).join('');}
+$('tabs').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;ST.grp=+i;tabs();drawBoard();};
+document.addEventListener('click',e=>{const tr=e.target.closest('tr.r');if(tr&&tr.dataset.n)pick(tr.dataset.n);});
+$('go').onclick=()=>pick($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')pick($('q').value);};
+window.addEventListener('resize',()=>drawChart());
+tabs();loadBoard();
+const tick=(k,f,ms)=>setInterval(async()=>{if(document.hidden||BUSY[k])return;BUSY[k]=1;try{await f()}finally{BUSY[k]=0}},ms);
+tick('b',loadBoard,5000);tick('d',loadDetail,3000);tick('c',loadCandles,30000);
+</script>
+</body>
+</html>

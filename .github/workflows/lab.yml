@@ -73,7 +73,7 @@ jobs:
           cp lab/toppicks.html public_lab/toppicks.html && mkdir -p public_lab/tp && cp lab/toppicks/*.json public_lab/tp/ 2>/dev/null || true
           cp lab/macro.html public_lab/macro.html
           cp lab/risk.html public_lab/risk.html && cp lab/prefill.html public_lab/prefill.html
-          cp lab/flows.html public_lab/flows.html
+          cp lab/flows.html public_lab/flows.html && cp lab/monitor.html public_lab/monitor.html
           cp lab/deep.html public_lab/deep.html && cp -r lab/deepnews public_lab/deepnews
           printf '/*\n  X-Frame-Options: SAMEORIGIN\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n' > public_lab/_headers
 
