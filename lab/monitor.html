@@ -50,6 +50,12 @@ td .nm{color:var(--tx);font-weight:700}td .ko{color:var(--sub);font-size:10px;ma
 .ft{padding:8px 10px;color:var(--sub);font-size:10.5px;line-height:1.6}
 .err{padding:14px;color:var(--dn)}
 .wide{grid-column:1/-1}
+.fb{background:#052e16;border-bottom:1px solid #166534;padding:0 10px}.fb div{padding:5px 0;color:#bbf7d0;font-size:12px;display:flex;gap:8px;align-items:center}.fb div b{color:#fff}.fb button{margin-left:auto;font:inherit;background:#166534;color:#fff;border:0;padding:2px 8px;cursor:pointer}
+.fm{padding:8px 10px}.fm label{display:inline-flex;align-items:center;gap:4px;margin:0 10px 6px 0;color:var(--sub);font-size:11px}
+.fm input,.fm select{background:#000;color:var(--or);border:1px solid var(--bd);padding:3px 5px;font:inherit;width:74px}.fm select{width:auto}
+.fm button,.pre button{font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);padding:3px 9px;cursor:pointer;margin:0 4px 4px 0}.fm button.go2{background:var(--or);color:#000;border-color:var(--or);font-weight:700}
+.pre{padding:0 10px 4px}.pn .note{padding:2px 10px 8px;color:var(--sub);font-size:11px}
+.igb button.on{background:#334155;border-color:#64748b}
 .mt{display:flex;gap:2px;background:#222;border-bottom:1px solid var(--bd)}.mt button{font:inherit;font-size:12px;background:#2a2a2a;color:var(--tx);border:0;padding:6px 14px;cursor:pointer}.mt button.on{background:var(--or);color:#000;font-weight:700}
 .sm th,.sm td{padding:5px 8px}.sm td:first-child{color:var(--or)}
 .hmw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px;padding:6px}
@@ -64,6 +70,7 @@ td .nm{color:var(--tx);font-weight:700}td .ko{color:var(--sub);font-size:10px;ma
 <div class="top"><b>▮ 24시간 시장 모니터</b><span class="live" id="lv"><i></i><span id="lvt">연결 중…</span></span><span class="sp"></span><a href="./">← 랩 메인</a></div>
 <div class="disc"><b>꼭 읽어 주세요 ·</b> 여기 가격은 <b>하이퍼리퀴드(Hyperliquid)에서 24시간 거래되는 “주식 선물(perp)”</b> 가격이에요. 실제 주가를 따라가지만 <b>공식 거래소 시세가 아니고</b>, 거래가 얇은 종목은 실제 주가와 어긋날 수 있어요. <b>앤트로픽·오픈AI·스페이스X 같은 비상장 종목</b>은 주식이 아니라 거래소가 만든 추정 가격 상품이라 더 조심해서 보세요. 투자 조언이 아닙니다.</div>
 
+<div class="fb" id="fb" hidden></div>
 <div class="grid">
   <section class="pn">
     <h3><span>종목 보드</span><span id="cnt"></span></h3>
@@ -81,7 +88,7 @@ td .nm{color:var(--tx);font-weight:700}td .ko{color:var(--sub);font-size:10px;ma
 </div>
 <div class="ft">
   가격·호가·체결: Hyperliquid 공개 API(<code>api.hyperliquid.xyz</code>, 주식 선물 시장 “xyz”). 브라우저가 직접 가져오며 서버에 저장하지 않아요. 보드 5초·선택 종목 호가/체결 3초 (요청이 몰리면 15초 쉬어요)·차트 30초·집계 표와 가격대별 거래량 1분마다 갱신.<br>
-  VWAP·거래량·체결 수·평균 크기·가격대별 거래량은 1분봉(각 봉 고·저·종가의 평균가 기준), 큰 체결 알림은 체결 데이터로 이 화면이 직접 계산한 값(계산·근사)이에요. 알림은 이 화면을 연 뒤 본 체결만 대상이에요.
+  RSI·MACD·볼린저·이동평균 등 지표와 VWAP·거래량·체결 수·평균 크기·가격대별 거래량은 1분봉(각 봉 고·저·종가의 평균가 기준), 큰 체결 알림은 체결 데이터로 이 화면이 직접 계산한 값(계산·근사)이에요. 알림은 이 화면을 연 뒤 본 체결만 대상이에요.
 </div>
 
 <script>
@@ -134,12 +141,13 @@ function pick(n){n=n.trim().toUpperCase().replace(/^XYZ:/,'');
 function buildDet(){
   const n=ST.sel;$('det').innerHTML=`
   <div class="hd"><span class="t">${esc(n)} <span class="m">${esc(KO[n]||'')}</span></span><span class="p" id="dp">–</span><span id="dc"></span><span class="m" id="dm"></span></div>
-  <div class="mt" id="mt"><button data-t="1" class="on">1) 요약</button><button data-t="2">2) 히트맵</button><button data-t="3">3) 백테스트</button></div>
+  <div class="mt" id="mt"><button data-t="1" class="on">1) 요약</button><button data-t="2">2) 히트맵</button><button data-t="3">3) 백테스트</button><button data-t="4">4) 스크리너</button><button data-t="5">5) 알림<span id="alN"></span></button></div>
   <div id="t1">
   <div class="stats" id="st"></div>
   <table class="sm" id="sm"><tr><th>계산</th><th>VWAP</th><th>거래량</th><th>거래대금</th><th>체결 수</th><th>평균 크기</th></tr><tr><td colspan="6" style="color:var(--sub)">불러오는 중…</td></tr></table>
   <h3 style="background:#222;color:var(--or)">가격대별 거래량 (24시간, 빨간 막대 = 현재가 구간)</h3><canvas class="cv" id="vp" style="height:150px"></canvas>
   <div class="rng" id="rg">${['15m','1h','4h','1d'].map(r=>`<button data-r="${r}" class="${r===ST.range?'on':''}">${{'15m':'15분봉','1h':'1시간봉','4h':'4시간봉','1d':'일봉'}[r]}</button>`).join('')}</div>
+  <div class="rng igb" id="ig">${[['ma','이동평균 20·50'],['bb','볼린저밴드'],['rsi','RSI'],['macd','MACD']].map(([k,l])=>`<button data-k="${k}" class="${IND[k]?'on':''}">${l}</button>`).join('')}</div>
   <canvas class="cv" id="cv"></canvas>
   <div class="two">
     <div><h3 style="background:#222;color:var(--or)">호가창</h3><table class="ob" id="ob"></table></div>
@@ -148,8 +156,11 @@ function buildDet(){
   <h3 style="background:#222;color:var(--or)">큰 체결 알림 ($25K 이상)</h3><div class="al" id="al"><div style="color:var(--sub)">이 화면을 연 뒤 들어온 큰 체결이 여기 쌓여요.</div></div>
   </div>
   <div id="t2" hidden></div>
-  <div id="t3" hidden></div>`;
-  $('mt').onclick=e=>{const t=e.target.dataset.t;if(!t)return;ST.tab=t;[...$('mt').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));['1','2','3'].forEach(k=>$('t'+k).hidden=k!==t);if(t==='2')drawHeat();if(t==='3')drawBT();if(t==='1'){drawChart();drawVP();}};
+  <div id="t3" hidden></div>
+  <div id="t4" hidden></div>
+  <div id="t5" hidden></div>`;
+  $('mt').onclick=e=>{const t=e.target.dataset.t;if(!t)return;ST.tab=t;[...$('mt').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));['1','2','3','4','5'].forEach(k=>$('t'+k).hidden=k!==t);if(t==='4')drawScr();if(t==='5')drawAlerts2();if(t==='2')drawHeat();if(t==='3')drawBT();if(t==='1'){drawChart();drawVP();}};
+  $('ig').onclick=e=>{const k=e.target.dataset.k;if(!k)return;IND[k]=!IND[k];e.target.classList.toggle('on',IND[k]);try{localStorage.mbm_ind=JSON.stringify(IND)}catch(x){}drawChart();};
   $('rg').onclick=e=>{const r=e.target.dataset.r;if(!r)return;ST.range=r;[...$('rg').children].forEach(b=>b.classList.toggle('on',b.dataset.r===r));loadCandles();};
   drawHead();
 }
@@ -165,7 +176,7 @@ function drawHead(){
 async function loadBoard(){
   try{const [m,c]=await hl({type:'metaAndAssetCtxs',dex:DEX});ST.meta=m.universe;ST.ctx=c;ST.by={};m.universe.forEach((u,i)=>{if(c[i]&&+c[i].markPx>0)ST.by[u.name.replace(DEX+':','')]=1;});
     if(!ST.loaded){ST.loaded=true;buildDet();loadDetail();loadCandles();loadDay();}
-    drawBoard();drawMovers();drawHead();if(ST.tab==='2')drawHeat();$('lv').className='live ok';$('lvt').textContent='실시간 · '+hm(Date.now());
+    drawBoard();drawMovers();drawHead();checkAlerts();updAlN();if(ST.tab==='2')drawHeat();$('lv').className='live ok';$('lvt').textContent='실시간 · '+hm(Date.now());
   }catch(e){$('lv').className='live';$('lvt').textContent=Date.now()<COOL?'요청이 몰려 잠시 쉬는 중…':'연결 실패 — 잠시 후 다시 시도해요';}
 }
 async function loadDetail(){
@@ -195,21 +206,50 @@ function drawAlerts(){if(!ST.big.length)return;$('al').innerHTML=ST.big.map(x=>`
 const RMS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5},NB={'15m':96,'1h':120,'4h':120,'1d':120};
 async function loadCandles(){
   if(!ST.loaded)return;const n=ST.sel,r=ST.range,now=Date.now();
-  try{const c=await hl({type:'candleSnapshot',req:{coin:DEX+':'+n,interval:r,startTime:now-RMS[r]*NB[r],endTime:now}});if(n!==ST.sel||r!==ST.range)return;ST.candles=c;drawChart();}catch(e){}
+  try{const c=await hl({type:'candleSnapshot',req:{coin:DEX+':'+n,interval:r,startTime:now-RMS[r]*(NB[r]+80),endTime:now}});if(n!==ST.sel||r!==ST.range)return;ST.candles=c;drawChart();}catch(e){}
 }
+const IND={ma:true,bb:false,rsi:false,macd:false};try{Object.assign(IND,JSON.parse(localStorage.mbm_ind||'{}'))}catch(e){}
+function smaA(a,n){const o=Array(a.length).fill(null);let t=0;for(let i=0;i<a.length;i++){t+=a[i];if(i>=n)t-=a[i-n];if(i>=n-1)o[i]=t/n;}return o;}
+function emaA(a,n){const o=Array(a.length).fill(null),k=2/(n+1);let e=null;for(let i=0;i<a.length;i++){if(a[i]==null)continue;e=e==null?a[i]:a[i]*k+e*(1-k);if(i>=n-1)o[i]=e;}return o;}
+function rsiA(a,n=14){const o=Array(a.length).fill(null);if(a.length<=n)return o;let g=0,l=0;for(let i=1;i<=n;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}g/=n;l/=n;o[n]=l===0?100:100-100/(1+g/l);
+  for(let i=n+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(n-1)+(d>0?d:0))/n;l=(l*(n-1)+(d<0?-d:0))/n;o[i]=l===0?100:100-100/(1+g/l);}return o;}
+function indCalc(C){const cl=C.map(x=>+x.c),m20=smaA(cl,20),m50=smaA(cl,50);
+  const sd=cl.map((_,i)=>{if(i<19)return null;const m=m20[i];let t=0;for(let j=i-19;j<=i;j++)t+=(cl[j]-m)**2;return Math.sqrt(t/20)});
+  const e12=emaA(cl,12),e26=emaA(cl,26),macd=cl.map((_,i)=>e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
+  const first=macd.findIndex(v=>v!=null);const sg2=Array(cl.length).fill(null);
+  if(first>=0){const part=emaA(macd.slice(first),9);part.forEach((v,i)=>sg2[first+i]=v);}
+  return {m20,m50,bu:m20.map((m,i)=>m==null||sd[i]==null?null:m+2*sd[i]),bl:m20.map((m,i)=>m==null||sd[i]==null?null:m-2*sd[i]),rsi:rsiA(cl),macd,sig:sg2,hist:macd.map((v,i)=>v!=null&&sg2[i]!=null?v-sg2[i]:null)};}
 function drawChart(){
-  const cv=$('cv');if(!cv)return;const d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;
-  const g=cv.getContext('2d');g.scale(d,d);g.fillStyle='#000';g.fillRect(0,0,W,H);const C=ST.candles;if(C.length<2){g.fillStyle='#8b8f98';g.font='12px monospace';g.fillText('차트 데이터 없음',10,20);return;}
-  const L=4,R=58,T=8,B=16,vh=34,ph=H-T-B-vh;let hi=-1e18,lo=1e18,mv=0;C.forEach(x=>{hi=Math.max(hi,+x.h);lo=Math.min(lo,+x.l);mv=Math.max(mv,+x.v)});
-  const pad=(hi-lo)*.05||hi*.001;hi+=pad;lo-=pad;const Y=v=>T+(hi-v)/(hi-lo)*ph,bw=(W-L-R)/C.length;
+  const cv=$('cv');if(!cv)return;const C0=ST.candles;const nsub=(IND.rsi?1:0)+(IND.macd?1:0),SH=64;cv.style.height=(230+nsub*(SH+6))+'px';
+  const d=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;
+  const g=cv.getContext('2d');g.scale(d,d);g.fillStyle='#000';g.fillRect(0,0,W,H);if(C0.length<2){g.fillStyle='#8b8f98';g.font='12px monospace';g.fillText('차트 데이터 없음',10,20);return;}
+  const IC=indCalc(C0),off=Math.max(0,C0.length-NB[ST.range]),C=C0.slice(off),sl=a=>a.slice(off);
+  const L=4,R=58,T=8,B=16,vh=34,ph=230-T-B-vh;let hi=-1e18,lo=1e18,mv=0;
+  C.forEach(x=>{hi=Math.max(hi,+x.h);lo=Math.min(lo,+x.l);mv=Math.max(mv,+x.v)});
+  if(IND.bb){sl(IC.bu).forEach(v=>{if(v!=null)hi=Math.max(hi,v)});sl(IC.bl).forEach(v=>{if(v!=null)lo=Math.min(lo,v)});}
+  const pad=(hi-lo)*.05||hi*.001;hi+=pad;lo-=pad;const Y=v=>T+(hi-v)/(hi-lo)*ph,bw=(W-L-R)/C.length,X=i=>L+i*bw+bw/2,yb=T+ph+vh;
   g.strokeStyle='#1a1a1a';g.fillStyle='#8b8f98';g.font='10px monospace';
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(px(v),W-R+4,y+3);}
-  C.forEach((x,i)=>{const o=+x.o,c=+x.c,h=+x.h,l=+x.l,up=c>=o,cx=L+i*bw+bw/2,col=up?'#22c55e':'#ef4444';g.strokeStyle=col;g.fillStyle=col;
+  const line=(a,col,w=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();let on=false;a.forEach((v,i)=>{if(v==null){on=false;return;}const y=Y(v);if(!on){g.moveTo(X(i),y);on=true;}else g.lineTo(X(i),y);});g.stroke();g.lineWidth=1;};
+  C.forEach((x,i)=>{const o=+x.o,c=+x.c,h=+x.h,l=+x.l,up=c>=o,cx=X(i),col=up?'#22c55e':'#ef4444';g.strokeStyle=col;g.fillStyle=col;
     g.beginPath();g.moveTo(cx,Y(h));g.lineTo(cx,Y(l));g.stroke();const y1=Y(Math.max(o,c)),y2=Y(Math.min(o,c));g.fillRect(cx-Math.max(bw*.35,.6),y1,Math.max(bw*.7,1.2),Math.max(y2-y1,1));
-    g.globalAlpha=.35;const vv=mv?(+x.v/mv)*vh:0;g.fillRect(cx-Math.max(bw*.35,.6),H-B-vv,Math.max(bw*.7,1.2),vv);g.globalAlpha=1;});
+    g.globalAlpha=.35;const vv=mv?(+x.v/mv)*vh:0;g.fillRect(cx-Math.max(bw*.35,.6),yb-vv,Math.max(bw*.7,1.2),vv);g.globalAlpha=1;});
+  if(IND.bb){line(sl(IC.bu),'#60a5fa');line(sl(IC.bl),'#60a5fa');}
+  if(IND.ma){line(sl(IC.m20),'#fbbf24',1.3);line(sl(IC.m50),'#c084fc',1.3);g.font='10px monospace';g.fillStyle='#fbbf24';g.fillText('MA20',L+4,T+10);g.fillStyle='#c084fc';g.fillText('MA50',L+44,T+10);}
+  if(IND.bb){g.fillStyle='#60a5fa';g.font='10px monospace';g.fillText('볼린저(20,2)',L+(IND.ma?90:4),T+10);}
   const last=+C[C.length-1].c,yl=Y(last);g.strokeStyle='#ffa028';g.setLineDash([3,3]);g.beginPath();g.moveTo(L,yl);g.lineTo(W-R,yl);g.stroke();g.setLineDash([]);
-  g.fillStyle='#ffa028';g.fillRect(W-R,yl-7,R,14);g.fillStyle='#000';g.fillText(px(last),W-R+3,yl+3);
-  g.fillStyle='#8b8f98';const f=t=>{const D=new Date(t);const dd=(D.getMonth()+1)+'/'+D.getDate();return ST.range==='1d'?dd:dd+' '+String(D.getHours()).padStart(2,'0')+':'+String(D.getMinutes()).padStart(2,'0')};
+  g.fillStyle='#ffa028';g.fillRect(W-R,yl-7,R,14);g.fillStyle='#000';g.font='10px monospace';g.fillText(px(last),W-R+3,yl+3);
+  let sy=yb+6;const lastV=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null};
+  if(IND.rsi){const r=sl(IC.rsi),Yr=v=>sy+(100-v)/100*SH;g.strokeStyle='#222';g.strokeRect(L,sy,W-L-R,SH);
+    [30,70].forEach(v=>{g.strokeStyle='#444';g.setLineDash([2,3]);g.beginPath();g.moveTo(L,Yr(v));g.lineTo(W-R,Yr(v));g.stroke();g.setLineDash([]);g.fillStyle='#8b8f98';g.fillText(v,W-R+4,Yr(v)+3);});
+    g.strokeStyle='#38bdf8';g.beginPath();let on=false;r.forEach((v,i)=>{if(v==null){on=false;return;}if(!on){g.moveTo(X(i),Yr(v));on=true;}else g.lineTo(X(i),Yr(v));});g.stroke();
+    const lv=lastV(r);g.fillStyle='#38bdf8';g.fillText('RSI(14) '+(lv==null?'–':lv.toFixed(1))+(lv>=70?' 과열':lv<=30?' 과매도':''),L+4,sy+10);sy+=SH+6;}
+  if(IND.macd){const m=sl(IC.macd),sg=sl(IC.sig),hs=sl(IC.hist);const all=[...m,...sg,...hs].filter(v=>v!=null);const mx=Math.max(1e-9,...all.map(Math.abs));const Ym=v=>sy+SH/2-v/mx*(SH/2-3);
+    g.strokeStyle='#222';g.strokeRect(L,sy,W-L-R,SH);g.strokeStyle='#444';g.beginPath();g.moveTo(L,Ym(0));g.lineTo(W-R,Ym(0));g.stroke();
+    hs.forEach((v,i)=>{if(v==null)return;g.fillStyle=v>=0?'#16a34a':'#b91c1c';const y=Ym(v),y0=Ym(0);g.fillRect(X(i)-Math.max(bw*.3,.5),Math.min(y,y0),Math.max(bw*.6,1),Math.abs(y-y0));});
+    const ln=(a,col)=>{g.strokeStyle=col;g.beginPath();let on=false;a.forEach((v,i)=>{if(v==null){on=false;return;}if(!on){g.moveTo(X(i),Ym(v));on=true;}else g.lineTo(X(i),Ym(v));});g.stroke();};ln(m,'#fbbf24');ln(sg,'#c084fc');
+    g.fillStyle='#fbbf24';g.fillText('MACD(12,26,9)',L+4,sy+10);const lh=lastV(hs);g.fillStyle=lh>=0?'#22c55e':'#ef4444';g.fillText(lh==null?'':(lh>=0?'상승 힘 ▲':'하락 힘 ▼'),L+100,sy+10);sy+=SH+6;}
+  g.fillStyle='#8b8f98';g.font='10px monospace';const f=t=>{const D=new Date(t);const dd=(D.getMonth()+1)+'/'+D.getDate();return ST.range==='1d'?dd:dd+' '+String(D.getHours()).padStart(2,'0')+':'+String(D.getMinutes()).padStart(2,'0')};
   g.fillText(f(C[0].t),L,H-3);g.fillText(f(C[C.length-1].t),W-R-70,H-3);
 }
 async function loadDay(){
@@ -253,12 +293,81 @@ async function drawBT(){
     $('bres').innerHTML=`<div class="res"><div><div class="k">전략 수익률</div><div class="v ${sg(eq-1)}">${pc((eq-1)*100)}</div></div><div><div class="k">그냥 들고 있었다면</div><div class="v ${sg(bh)}">${pc(bh*100)}</div></div><div><div class="k">최대 낙폭</div><div class="v dn">${pc(dd*100)}</div></div><div><div class="k">청산한 거래</div><div class="v">${tr}회${tr?` (이익 ${wins})`:''}</div></div></div><p>과거 캔들로 계산한 시험일 뿐이에요. 앞으로의 수익을 뜻하지 않아요. 선물 가격 기준이며 슬리피지·펀딩은 반영하지 않았어요.</p>`};
   $('bgo').onclick=run;run();
 }
+/* ---------- 스크리너 ---------- */
+const SC={g:5,cmin:'',cmax:'',vmin:'10',rm:'',rv:'30',run:0};
+function drawScr(){
+  const el=$('t4');
+  el.innerHTML=`<div class="fm"><b style="color:var(--or)">조건으로 종목 찾기</b> (전체 ${Object.keys(ST.by).length}종목)<br>
+  <label>분야<select id="sg">${GROUPS.map((g,i)=>`<option value="${i}" ${i===SC.g?'selected':''}>${g[0]}</option>`).join('')}</select></label>
+  <label>24h 등락 ≥<input id="sc1" value="${SC.cmin}" placeholder="예 5">%</label><label>≤<input id="sc2" value="${SC.cmax}" placeholder="예 -5">%</label>
+  <label>24h 거래대금 ≥ $<input id="sv" value="${SC.vmin}">M</label>
+  <label>RSI(14, 1시간봉)<select id="sm2"><option value="">조건 없음</option><option value="le" ${SC.rm==='le'?'selected':''}>이하</option><option value="ge" ${SC.rm==='ge'?'selected':''}>이상</option></select><input id="sr" value="${SC.rv}"></label>
+  <button class="go2" id="sgo">찾기</button></div>
+  <div class="pre"><button data-p="up">급등 (+5%↑)</button><button data-p="dn">급락 (-5%↓)</button><button data-p="os">과매도 (RSI≤30)</button><button data-p="ob">과열 (RSI≥70)</button><button data-p="vol">거래대금 상위</button></div>
+  <div class="note">등락·거래대금은 전체 종목을 한 번에 보고, RSI 조건은 그중 거래대금 상위 25개만 계산해요(서버 요청이 많아지지 않게). 결과를 누르면 그 종목으로 이동해요.</div>
+  <div id="sres" class="tw" style="max-height:380px"></div>`;
+  $('sgo').onclick=()=>{SC.g=+$('sg').value;SC.cmin=$('sc1').value;SC.cmax=$('sc2').value;SC.vmin=$('sv').value;SC.rm=$('sm2').value;SC.rv=$('sr').value;runScr();};
+  el.querySelector('.pre').onclick=e=>{const p=e.target.dataset.p;if(!p)return;Object.assign(SC,{g:5,cmin:'',cmax:'',vmin:'10',rm:'',rv:'30'});
+    if(p==='up')SC.cmin='5';if(p==='dn')SC.cmax='-5';if(p==='os'){SC.rm='le';SC.rv='30';}if(p==='ob'){SC.rm='ge';SC.rv='70';}if(p==='vol'){SC.vmin='50';}drawScr();runScr();};
+  if(SC.done)$('sres').innerHTML=SC.done;
+}
+async function runScr(){
+  const my=++SC.run,box=$('sres');if(!box)return;const gr=GROUPS[SC.g][1];
+  const num=v=>v===''||isNaN(+v)?null:+v,cmin=num(SC.cmin),cmax=num(SC.cmax),vmin=(num(SC.vmin)||0)*1e6;
+  let rows=ST.meta.map((u,i)=>({n:u.name.replace(DEX+':',''),c:ST.ctx[i]})).filter(x=>x.c&&+x.c.markPx>0);
+  if(gr)rows=rows.filter(x=>gr.includes(x.n));
+  rows=rows.filter(x=>{const ch=chg(x.c);return +x.c.dayNtlVlm>=vmin&&(cmin==null||(ch!=null&&ch>=cmin))&&(cmax==null||(ch!=null&&ch<=cmax));}).sort((a,b)=>+b.c.dayNtlVlm-+a.c.dayNtlVlm);
+  const useR=SC.rm&&num(SC.rv)!=null;let note='';
+  if(useR){const lim=rows.slice(0,25);if(rows.length>25)note=`거래대금 상위 25개만 RSI를 계산했어요 (조건을 통과한 ${rows.length}개 중).`;rows=lim;
+    for(let k=0;k<rows.length;k++){if(my!==SC.run)return;box.innerHTML=`<div class="fm" style="color:var(--sub)">RSI 계산 중… ${k+1}/${rows.length}</div>`;
+      try{const now=Date.now(),c=await hl({type:'candleSnapshot',req:{coin:DEX+':'+rows[k].n,interval:'1h',startTime:now-36e5*100,endTime:now}});const r=rsiA(c.map(x=>+x.c));rows[k].rsi=r[r.length-1];}
+      catch(e){rows[k].rsi=null;if(String(e).includes('cool')||String(e).includes('429')){note='요청이 몰려 일부 종목의 RSI를 못 구했어요. 잠시 뒤 다시 해 보세요.';break;}}
+      await new Promise(r=>setTimeout(r,120));}
+    const v=num(SC.rv);rows=rows.filter(x=>x.rsi!=null&&(SC.rm==='le'?x.rsi<=v:x.rsi>=v));}
+  if(my!==SC.run)return;
+  const out=rows.slice(0,60);
+  SC.done=`<table><tr><th>종목</th><th>현재가</th><th>24h</th><th>거래대금</th>${useR?'<th>RSI</th>':''}</tr>`+(out.length?out.map(x=>`<tr class="r" data-n="${x.n}"><td><span class="nm">${x.n}</span><span class="ko">${esc(KO[x.n]||'')}</span></td><td>${px(x.c.markPx)}</td><td class="${sg(chg(x.c))}">${pc(chg(x.c))}</td><td>${usd(x.c.dayNtlVlm)}</td>${useR?`<td>${x.rsi==null?'–':x.rsi.toFixed(1)}</td>`:''}</tr>`).join(''):`<tr><td colspan="5" style="color:var(--sub);padding:12px">조건에 맞는 종목이 없어요. 주말·한밤에는 거래대금이 작아서 “거래대금 ≥” 값을 낮춰야 나올 수 있어요.</td></tr>`)+`</table><div class="note">${out.length}종목 · ${new Date().toLocaleTimeString('en-GB',{hour12:false})} 기준 ${esc(note)}</div>`;
+  box.innerHTML=SC.done;
+}
+/* ---------- 알림 ---------- */
+let AL=[];try{AL=JSON.parse(localStorage.mbm_alerts||'[]')}catch(e){}
+let ASND=false;try{ASND=localStorage.mbm_snd==='1'}catch(e){}
+const saveAL=()=>{try{localStorage.mbm_alerts=JSON.stringify(AL)}catch(e){}updAlN();};
+const ATY={pu:'현재가 ≥',pd:'현재가 ≤',cu:'24h 등락률 ≥ (%)',cd:'24h 등락률 ≤ (%)'};
+function updAlN(){const n=AL.filter(a=>!a.done).length;const e=$('alN');if(e)e.textContent=n?` (${n})`:'';}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g2=a.createGain();o.connect(g2);g2.connect(a.destination);o.frequency.value=880;g2.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},350);}catch(e){}}
+function ctxOf(n){const i=ST.meta.findIndex(u=>u.name===DEX+':'+n);return i<0?null:ST.ctx[i];}
+function checkAlerts(){
+  let hit=false;AL.forEach(a=>{if(a.done)return;const c=ctxOf(a.n);if(!c)return;const p=+c.markPx,ch=chg(c);
+    const ok=a.t==='pu'?p>=a.v:a.t==='pd'?p<=a.v:a.t==='cu'?(ch!=null&&ch>=a.v):(ch!=null&&ch<=a.v);
+    if(ok){a.done=Date.now();a.at=a.t[0]==='p'?p:ch;hit=true;
+      const msg=`${a.n} ${ATY[a.t]} ${a.v} 조건에 닿았어요 (지금 ${a.t[0]==='p'?px(p):pc(ch)})`;
+      const fb=$('fb');fb.hidden=false;const d=document.createElement('div');d.innerHTML=`🔔 <b>${esc(msg)}</b><button>닫기</button>`;d.querySelector('button').onclick=()=>{d.remove();if(!fb.children.length)fb.hidden=true;};fb.appendChild(d);
+      try{if(window.Notification&&Notification.permission==='granted')new Notification('시장 모니터 알림',{body:msg});}catch(e){}
+      if(ASND)beep();}});
+  if(hit){saveAL();if(ST.tab==='5')drawAlerts2();}
+}
+function drawAlerts2(){
+  const el=$('t5');if(!el)return;const cur=ctxOf(ST.sel);
+  el.innerHTML=`<div class="fm"><b style="color:var(--or)">알림 만들기</b><br>
+  <label>종목<input id="an" value="${ST.sel}" style="width:90px"></label>
+  <label>조건<select id="at">${Object.entries(ATY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label>값<input id="av" value="${cur?px(cur.markPx).replace(/,/g,''):''}"></label><button class="go2" id="aadd">추가</button><br>
+  <label style="color:var(--tx)"><input type="checkbox" id="asn" ${ASND?'checked':''} style="width:auto"> 소리도 울리기</label><button id="aperm">브라우저 알림 허용</button></div>
+  <div class="note">이 화면이 열려 있는 동안만 5초마다 확인해요. 닫으면 확인하지 않고, 폰으로 푸시는 오지 않아요. 한 번 닿으면 알리고 멈춰요(다시 켜기 가능). 설정은 이 기기 브라우저에만 저장돼요.</div>
+  <table><tr><th>종목</th><th>조건</th><th>값</th><th>상태</th><th></th></tr>`+(AL.length?AL.map((a,i)=>`<tr><td><span class="nm">${esc(a.n)}</span></td><td style="text-align:left">${ATY[a.t]}</td><td>${a.v}</td><td>${a.done?`<span class="up">닿음 ${hm(a.done)} (${a.t[0]==='p'?px(a.at):pc(a.at)})</span>`:'<span style="color:var(--sub)">감시 중</span>'}</td><td><button data-i="${i}" data-a="${a.done?'re':'rm'}" style="font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);cursor:pointer">${a.done?'다시 켜기':'삭제'}</button>${a.done?`<button data-i="${i}" data-a="rm" style="font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);cursor:pointer;margin-left:3px">삭제</button>`:''}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--sub);padding:12px">아직 알림이 없어요.</td></tr>')+'</table>';
+  $('aadd').onclick=()=>{const n=$('an').value.trim().toUpperCase().replace(/^XYZ:/,''),v=parseFloat($('av').value);if(!ST.by[n]||isNaN(v)){$('an').style.color='#ef4444';setTimeout(()=>$('an').style.color='',800);return;}
+    AL.push({n,t:$('at').value,v,done:0});saveAL();drawAlerts2();checkAlerts();};
+  $('asn').onchange=e=>{ASND=e.target.checked;try{localStorage.mbm_snd=ASND?'1':'0'}catch(x){}if(ASND)beep();};
+  $('aperm').onclick=async()=>{try{const r=await Notification.requestPermission();$('aperm').textContent=r==='granted'?'브라우저 알림 허용됨 ✓':'허용 안 됨(브라우저 설정에서 바꿀 수 있어요)';}catch(e){$('aperm').textContent='이 브라우저는 알림을 지원하지 않아요';}};
+  el.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.a==='rm')AL.splice(i,1);else{AL[i].done=0;}saveAL();drawAlerts2();});
+}
 function tabs(){$('tabs').innerHTML=GROUPS.map((g,i)=>`<button data-i="${i}" class="${i===ST.grp?'on':''}">${g[0]}</button>`).join('');}
 $('tabs').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;ST.grp=+i;tabs();drawBoard();};
 document.addEventListener('click',e=>{const tr=e.target.closest('tr.r');if(tr&&tr.dataset.n)pick(tr.dataset.n);});
 $('go').onclick=()=>pick($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')pick($('q').value);};
 window.addEventListener('resize',()=>{drawChart();drawVP();});
-tabs();loadBoard();
+tabs();updAlN();loadBoard();
 const tick=(k,f,ms)=>setInterval(async()=>{if(document.hidden||BUSY[k])return;BUSY[k]=1;try{await f()}finally{BUSY[k]=0}},ms);
 tick('b',loadBoard,5000);tick('d',loadDetail,3000);tick('c',loadCandles,30000);tick('y',loadDay,60000);
 </script>
