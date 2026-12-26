@@ -15,14 +15,20 @@ const PUSH_CRON = "* * * * *";         // 매분: 시장 모니터 폰 푸시 �
 import { loadVapid, sendPush, ruleHit, fmtVal, ATY } from "../lab/functions/api/_webpush.js";
 
 // 시장 모니터 폰 푸시: KV(EVENTS) 의 push-active 에 감시할 기기가 있을 때만 하이퍼리퀴드 시세를 한 번 읽어 조건을 확인한다
+// 점검용 기록(push-diag): 오류·발송 때와 10분에 한 번만 써서 KV 쓰기 한도를 아낀다 — GET /api/push?diag=1 로 읽음
+async function diag(kv, o, force) {
+  if (!force && new Date().getUTCMinutes() % 10 !== 0) return;
+  try { await kv.put("push-diag", JSON.stringify({ t: new Date().toISOString(), ...o })); } catch {}
+}
+
 async function pushCheck(env) {
   const kv = env.EVENTS;
   if (!kv) return;
   let act = [];
   try { act = JSON.parse((await kv.get("push-active")) || "[]"); } catch {}
-  if (!act.length) return;
+  if (!act.length) { await diag(kv, { active: 0 }, false); return; }
   const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "metaAndAssetCtxs", dex: "xyz" }) });
-  if (!r.ok) { console.log("hl failed " + r.status); return; }
+  if (!r.ok) { console.log("hl failed " + r.status); await diag(kv, { active: act.length, hl: r.status }, true); return; }
   const [meta, ctx] = await r.json();
   const by = {};
   meta.universe.forEach((u, i) => { by[u.name.replace("xyz:", "")] = ctx[i]; });
@@ -43,6 +49,7 @@ async function pushCheck(env) {
       try {
         st = (await sendPush(rec.sub, { title: `🔔 ${rule.n} 알림`, body: `${ATY[rule.t]} ${rule.v} 조건에 닿았어요 (지금 ${fmtVal(rule, val)}) · 선물 가격, 공식 시세 아님`, url: "/monitor", tag: "r" + rule.id }, vapid)).status;
       } catch (e) { console.log("push error " + e); }
+      await diag(kv, { active: act.length, push: st, rule: rule.n + " " + rule.t }, true);
       if (st >= 200 && st < 300) { rule.done = Date.now(); rule.at = val; changed = true; }
       else if (st === 404 || st === 410) { gone = true; break; }
       else console.log("push status " + st);
@@ -52,6 +59,7 @@ async function pushCheck(env) {
     if (rec.rules.some((x) => !x.done)) still.push(h);
   }
   if (still.length !== act.length) await kv.put("push-active", JSON.stringify(still));
+  else await diag(kv, { active: act.length, hl: 200 }, false);
 }
 
 async function dispatch(env, report, workflow = WORKFLOW, inputs = null) {

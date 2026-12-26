@@ -53,7 +53,13 @@ async function setActive(kv, h, active) {
 export async function onRequestGet({ request, env }) {
   if (!env.EVENTS) return json({ error: "저장소(KV)가 연결되지 않았어요" }, 503);
   const vapid = await loadVapid(env.EVENTS);
-  const h = new URL(request.url).searchParams.get("h");
+  const q = new URL(request.url).searchParams;
+  if (q.get("diag")) {
+    let d = null, a = [];
+    try { d = JSON.parse((await env.EVENTS.get("push-diag")) || "null"); a = JSON.parse((await env.EVENTS.get("push-active")) || "[]"); } catch {}
+    return json({ diag: d, activeCount: a.length });
+  }
+  const h = q.get("h");
   if (!h) return json({ key: vapid.pub });
   if (!/^[0-9a-f]{64}$/.test(h)) return json({ error: "잘못된 요청" }, 400);
   let rec = null;
