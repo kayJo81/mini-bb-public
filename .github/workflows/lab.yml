@@ -74,6 +74,8 @@ jobs:
           cp lab/macro.html public_lab/macro.html
           cp lab/risk.html public_lab/risk.html && cp lab/prefill.html public_lab/prefill.html
           cp lab/flows.html public_lab/flows.html && cp lab/monitor.html public_lab/monitor.html
+          # 시장 모니터를 폰 홈 화면 앱으로 + 폰 푸시(서비스 워커·매니페스트·아이콘)
+          cp lab/sw.js lab/manifest.webmanifest public_lab/ && cp lab/pwa/icon-*.png public_lab/
           cp lab/deep.html public_lab/deep.html && cp -r lab/deepnews public_lab/deepnews
           printf '/*\n  X-Frame-Options: SAMEORIGIN\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n' > public_lab/_headers
 

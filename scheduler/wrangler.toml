@@ -9,4 +9,10 @@ workers_dev = false
 # + 11:00 UTC 매일 → 코드에서 일요일만(20:00 KST): 주간 전략 (index.js WEEKLY_CRON 과 같아야 함)
 #   (크론 요일 이름 MON-FRI·SUN 이 실행되지 않던 문제로 요일은 코드에서 확인)
 [triggers]
-crons = ["7,22,37,52 * * * *", "30 20,21 * * *", "0 22 * * *", "0 11 * * *"]
+# + 매분(* * * * *): 시장 모니터 폰 푸시 알림 조건 확인 (index.js PUSH_CRON 과 같아야 함)
+crons = ["7,22,37,52 * * * *", "30 20,21 * * *", "0 22 * * *", "0 11 * * *", "* * * * *"]
+
+# 랩(Pages)과 같은 KV — 폰 푸시 구독·알림 조건 (lab.yml 이 이름 MBB_LAB_EVENTS 로 만든 것)
+[[kv_namespaces]]
+binding = "EVENTS"
+id = "04dc447f321c404687106fc8758b791f"

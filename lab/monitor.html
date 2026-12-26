@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>미니 블벅 랩 · 24시간 시장 모니터</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="시장 모니터">
+<meta name="theme-color" content="#000000">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#000;--pn:#0b0b0b;--bd:#2a2a2a;--or:#ffa028;--tx:#e5e7eb;--sub:#8b8f98;--up:#22c55e;--dn:#ef4444;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
@@ -332,12 +338,56 @@ async function runScr(){
 /* ---------- 알림 ---------- */
 let AL=[];try{AL=JSON.parse(localStorage.mbm_alerts||'[]')}catch(e){}
 let ASND=false;try{ASND=localStorage.mbm_snd==='1'}catch(e){}
-const saveAL=()=>{try{localStorage.mbm_alerts=JSON.stringify(AL)}catch(e){}updAlN();};
+AL.forEach(a=>{if(!a.id)a.id=Math.random().toString(36).slice(2,10);});
+const saveAL=(nosync)=>{try{localStorage.mbm_alerts=JSON.stringify(AL)}catch(e){}updAlN();if(!nosync)pushSync();};
+/* ---------- 폰 푸시 (서버가 1분마다 감시) ---------- */
+const PS={h:'',loaded:false};try{PS.h=localStorage.mbm_push_h||''}catch(e){}
+const PAPI='/api/push',pj={'content-type':'application/json'};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iosWeb=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+async function pushSub(){const reg=await navigator.serviceWorker.getRegistration('/');return reg?reg.pushManager.getSubscription():null;}
+async function pushSync(){if(!PS.h||!pushOk())return;try{const sub=await pushSub();if(!sub)return;await fetch(PAPI,{method:'POST',headers:pj,body:JSON.stringify({sub:sub.toJSON(),rules:AL})});}catch(e){}}
+async function pushLoad(){
+  if(PS.h){try{const j=await (await fetch(PAPI+'?h='+PS.h)).json();if(j.on){AL=j.rules;saveAL(true);}else{PS.h='';try{localStorage.removeItem('mbm_push_h')}catch(e){}}}catch(e){}}
+  PS.loaded=true;
+}
+async function pushEnable(){
+  const m=$('pmsg');m.textContent='켜는 중…';
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){m.textContent='알림이 허용되지 않았어요. 아이폰 설정 > 알림 > 시장 모니터에서 허용으로 바꾼 뒤 다시 눌러 주세요.';return;}
+    const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;
+    const k=(await (await fetch(PAPI)).json()).key;if(!k)throw new Error('서버 키를 받지 못했어요');
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(k)});
+    const r=await (await fetch(PAPI,{method:'POST',headers:pj,body:JSON.stringify({sub:sub.toJSON(),rules:AL})})).json();
+    if(!r.ok)throw new Error(r.error||'등록하지 못했어요');
+    PS.h=r.h;try{localStorage.mbm_push_h=r.h}catch(e){}AL=r.rules;saveAL(true);drawAlerts2();
+  }catch(e){m.textContent='켜지 못했어요: '+(e&&e.message||e);}
+}
+async function pushDisable(){
+  try{const sub=await pushSub();if(sub)await sub.unsubscribe();if(PS.h)await fetch(PAPI+'?h='+PS.h,{method:'DELETE'});}catch(e){}
+  PS.h='';try{localStorage.removeItem('mbm_push_h')}catch(e){}drawAlerts2();
+}
+async function pushTest(){
+  const m=$('pmsg');m.textContent='보내는 중…';
+  try{const r=await fetch(PAPI+'?action=test',{method:'POST',headers:pj,body:JSON.stringify({h:PS.h})});const j=await r.json();m.textContent=j.ok?'테스트 알림을 보냈어요. 몇 초 안에 폰에 떠야 해요.':(j.error||('보내지 못했어요 (상태 '+j.status+')'));}catch(e){m.textContent='서버에 연결하지 못했어요.';}
+}
+function pushBox(){
+  if(!pushOk())return iosWeb()
+    ?`<div class="fm"><b style="color:var(--or)">📱 폰 푸시</b><br><div class="note" style="padding:4px 0">아이폰은 <b>홈 화면에 추가한 앱</b>에서만 푸시를 받을 수 있어요 (iOS 16.4 이상).<br>① 사파리로 이 주소를 열고 ② 아래 공유 버튼(□↑) → <b>홈 화면에 추가</b> ③ 홈 화면의 <b>시장 모니터</b> 아이콘으로 다시 열어 이 탭에서 <b>폰 푸시 켜기</b>를 눌러 주세요.<br>홈 화면 앱은 사파리와 설정이 따로 저장돼서, 알림 조건은 앱 안에서 만들어야 해요.</div></div>`
+    :`<div class="fm"><b style="color:var(--or)">📱 폰 푸시</b><div class="note" style="padding:4px 0">이 브라우저는 푸시를 지원하지 않아요. 아이폰 홈 화면 앱이나 PC 크롬·엣지에서 켤 수 있어요.</div></div>`;
+  return PS.h
+    ?`<div class="fm"><b style="color:var(--or)">📱 폰 푸시</b> <span class="up">켜짐 ✓</span> — 화면을 닫아도 서버가 1분마다 확인해서 알려요.<br><button id="ptest">테스트 알림 보내기</button><button id="poff">끄기</button><div id="pmsg" class="note" style="padding:2px 0"></div></div>`
+    :`<div class="fm"><b style="color:var(--or)">📱 폰 푸시</b> — 화면을 닫아도 서버가 1분마다 확인해서 폰으로 알려줘요.<br><button class="go2" id="pon">폰 푸시 켜기</button><div id="pmsg" class="note" style="padding:2px 0"></div></div>`;
+}
 const ATY={pu:'현재가 ≥',pd:'현재가 ≤',cu:'24h 등락률 ≥ (%)',cd:'24h 등락률 ≤ (%)'};
 function updAlN(){const n=AL.filter(a=>!a.done).length;const e=$('alN');if(e)e.textContent=n?` (${n})`:'';}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g2=a.createGain();o.connect(g2);g2.connect(a.destination);o.frequency.value=880;g2.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},350);}catch(e){}}
 function ctxOf(n){const i=ST.meta.findIndex(u=>u.name===DEX+':'+n);return i<0?null:ST.ctx[i];}
 function checkAlerts(){
+  if(PS.h&&!PS.loaded)return;
   let hit=false;AL.forEach(a=>{if(a.done)return;const c=ctxOf(a.n);if(!c)return;const p=+c.markPx,ch=chg(c);
     const ok=a.t==='pu'?p>=a.v:a.t==='pd'?p<=a.v:a.t==='cu'?(ch!=null&&ch>=a.v):(ch!=null&&ch<=a.v);
     if(ok){a.done=Date.now();a.at=a.t[0]==='p'?p:ch;hit=true;
@@ -349,15 +399,16 @@ function checkAlerts(){
 }
 function drawAlerts2(){
   const el=$('t5');if(!el)return;const cur=ctxOf(ST.sel);
-  el.innerHTML=`<div class="fm"><b style="color:var(--or)">알림 만들기</b><br>
+  el.innerHTML=pushBox()+`<div class="fm"><b style="color:var(--or)">알림 만들기</b><br>
   <label>종목<input id="an" value="${ST.sel}" style="width:90px"></label>
   <label>조건<select id="at">${Object.entries(ATY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
   <label>값<input id="av" value="${cur?px(cur.markPx).replace(/,/g,''):''}"></label><button class="go2" id="aadd">추가</button><br>
   <label style="color:var(--tx)"><input type="checkbox" id="asn" ${ASND?'checked':''} style="width:auto"> 소리도 울리기</label><button id="aperm">브라우저 알림 허용</button></div>
-  <div class="note">이 화면이 열려 있는 동안만 5초마다 확인해요. 닫으면 확인하지 않고, 폰으로 푸시는 오지 않아요. 한 번 닿으면 알리고 멈춰요(다시 켜기 가능). 설정은 이 기기 브라우저에만 저장돼요.</div>
+  <div class="note">화면이 열려 있을 땐 5초마다 확인해요. <b>폰 푸시를 켜 두면</b> 화면을 닫아도 서버가 1분마다 확인해서 알려줘요(켜지 않으면 화면을 닫는 순간 확인이 멈춰요). 한 번 닿으면 알리고 멈춰요(다시 켜기 가능). 조건은 이 기기 브라우저에 저장돼요.</div>
   <table><tr><th>종목</th><th>조건</th><th>값</th><th>상태</th><th></th></tr>`+(AL.length?AL.map((a,i)=>`<tr><td><span class="nm">${esc(a.n)}</span></td><td style="text-align:left">${ATY[a.t]}</td><td>${a.v}</td><td>${a.done?`<span class="up">닿음 ${hm(a.done)} (${a.t[0]==='p'?px(a.at):pc(a.at)})</span>`:'<span style="color:var(--sub)">감시 중</span>'}</td><td><button data-i="${i}" data-a="${a.done?'re':'rm'}" style="font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);cursor:pointer">${a.done?'다시 켜기':'삭제'}</button>${a.done?`<button data-i="${i}" data-a="rm" style="font:inherit;font-size:11px;background:#111;color:var(--tx);border:1px solid var(--bd);cursor:pointer;margin-left:3px">삭제</button>`:''}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--sub);padding:12px">아직 알림이 없어요.</td></tr>')+'</table>';
   $('aadd').onclick=()=>{const n=$('an').value.trim().toUpperCase().replace(/^XYZ:/,''),v=parseFloat($('av').value);if(!ST.by[n]||isNaN(v)){$('an').style.color='#ef4444';setTimeout(()=>$('an').style.color='',800);return;}
-    AL.push({n,t:$('at').value,v,done:0});saveAL();drawAlerts2();checkAlerts();};
+    AL.push({id:Math.random().toString(36).slice(2,10),n,t:$('at').value,v,done:0});saveAL();drawAlerts2();checkAlerts();};
+  if($('pon'))$('pon').onclick=pushEnable;if($('poff'))$('poff').onclick=pushDisable;if($('ptest'))$('ptest').onclick=pushTest;
   $('asn').onchange=e=>{ASND=e.target.checked;try{localStorage.mbm_snd=ASND?'1':'0'}catch(x){}if(ASND)beep();};
   $('aperm').onclick=async()=>{try{const r=await Notification.requestPermission();$('aperm').textContent=r==='granted'?'브라우저 알림 허용됨 ✓':'허용 안 됨(브라우저 설정에서 바꿀 수 있어요)';}catch(e){$('aperm').textContent='이 브라우저는 알림을 지원하지 않아요';}};
   el.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.a==='rm')AL.splice(i,1);else{AL[i].done=0;}saveAL();drawAlerts2();});
@@ -367,7 +418,7 @@ $('tabs').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;ST.grp=+i;tab
 document.addEventListener('click',e=>{const tr=e.target.closest('tr.r');if(tr&&tr.dataset.n)pick(tr.dataset.n);});
 $('go').onclick=()=>pick($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')pick($('q').value);};
 window.addEventListener('resize',()=>{drawChart();drawVP();});
-tabs();updAlN();loadBoard();
+tabs();updAlN();pushLoad();loadBoard();
 const tick=(k,f,ms)=>setInterval(async()=>{if(document.hidden||BUSY[k])return;BUSY[k]=1;try{await f()}finally{BUSY[k]=0}},ms);
 tick('b',loadBoard,5000);tick('d',loadDetail,3000);tick('c',loadCandles,30000);tick('y',loadDay,60000);
 </script>

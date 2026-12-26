@@ -9,7 +9,50 @@ const WORKFLOW = "briefing.yml";
 const REPORT_CRON = "30 20,21 * * *";   // 20:30 UTC(서머타임) / 21:30 UTC(겨울) — 맞는 쪽만 메일, 다른 쪽은 평소 수집
 // 크론의 요일 이름(MON-FRI·SUN)은 실행되지 않는 일이 있어(10/13~16 랩 미실행) 매일 실행시키고 요일은 코드에서 확인
 const LAB_CRON = "0 22 * * *";          // UTC 일~금 22:00 = KST 월~토 07:00: 미니 블벅 랩 갱신 (화~토는 미국 장 마감 뒤, 월은 주말 뉴스·새 주 일정 반영한 아침 프리필)
-const WEEKLY_CRON = "0 11 * * *";       // UTC 일요일 11:00 = KST 일요일 20:00: 주간 전략
+const WEEKLY_CRON = "0 11 * * *";
+const PUSH_CRON = "* * * * *";         // 매분: 시장 모니터 폰 푸시 알림 조건 확인 (아래 pushCheck) — 등록된 알림이 없으면 KV 한 번 읽고 끝       // UTC 일요일 11:00 = KST 일요일 20:00: 주간 전략
+
+import { loadVapid, sendPush, ruleHit, fmtVal, ATY } from "../lab/functions/api/_webpush.js";
+
+// 시장 모니터 폰 푸시: KV(EVENTS) 의 push-active 에 감시할 기기가 있을 때만 하이퍼리퀴드 시세를 한 번 읽어 조건을 확인한다
+async function pushCheck(env) {
+  const kv = env.EVENTS;
+  if (!kv) return;
+  let act = [];
+  try { act = JSON.parse((await kv.get("push-active")) || "[]"); } catch {}
+  if (!act.length) return;
+  const r = await fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ type: "metaAndAssetCtxs", dex: "xyz" }) });
+  if (!r.ok) { console.log("hl failed " + r.status); return; }
+  const [meta, ctx] = await r.json();
+  const by = {};
+  meta.universe.forEach((u, i) => { by[u.name.replace("xyz:", "")] = ctx[i]; });
+  const vapid = await loadVapid(kv);
+  const still = [];
+  for (const h of act) {
+    let rec = null;
+    try { rec = JSON.parse((await kv.get("push:" + h)) || "null"); } catch {}
+    if (!rec) continue;
+    let changed = false, gone = false;
+    for (const rule of rec.rules) {
+      if (rule.done) continue;
+      const c = by[rule.n];
+      if (!c || !(+c.markPx > 0)) continue;
+      const { ok, val } = ruleHit(rule, c);
+      if (!ok) continue;
+      let st = 0;
+      try {
+        st = (await sendPush(rec.sub, { title: `🔔 ${rule.n} 알림`, body: `${ATY[rule.t]} ${rule.v} 조건에 닿았어요 (지금 ${fmtVal(rule, val)}) · 선물 가격, 공식 시세 아님`, url: "/monitor", tag: "r" + rule.id }, vapid)).status;
+      } catch (e) { console.log("push error " + e); }
+      if (st >= 200 && st < 300) { rule.done = Date.now(); rule.at = val; changed = true; }
+      else if (st === 404 || st === 410) { gone = true; break; }
+      else console.log("push status " + st);
+    }
+    if (gone) { await kv.delete("push:" + h); continue; }
+    if (changed) await kv.put("push:" + h, JSON.stringify(rec));
+    if (rec.rules.some((x) => !x.done)) still.push(h);
+  }
+  if (still.length !== act.length) await kv.put("push-active", JSON.stringify(still));
+}
 
 async function dispatch(env, report, workflow = WORKFLOW, inputs = null) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/dispatches`, {
@@ -29,6 +72,7 @@ async function dispatch(env, report, workflow = WORKFLOW, inputs = null) {
 export default {
   async scheduled(event, env, ctx) {
     const now = new Date(event.scheduledTime || Date.now());
+    if (event.cron === PUSH_CRON) { ctx.waitUntil(pushCheck(env)); return; }
     const dow = now.getUTCDay();             // 0=일 … 6=토 (UTC)
     if (event.cron === WEEKLY_CRON) {
       if (dow === 0) ctx.waitUntil(dispatch(env, false, "weekly.yml", {}));
