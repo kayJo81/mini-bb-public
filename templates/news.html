@@ -495,6 +495,7 @@ body{font-size:15px}
     <span class="chip" data-s="time">최신순</span>
     <span class="chip" data-s="rank">검증순</span>
     <span class="chip on" id="hideOp">의견기사 숨김</span>
+    <span class="chip on" id="hideLow" title="미확인(신뢰 매체 보도 없음) + 출처 1곳뿐인 기사를 숨겨요. ‘미확인’ 칩을 누르면 모두 보여요">미확인 단일출처 숨김<span id="hideLowN"></span></span>
     <button type="button" class="chip" id="fltBtn" aria-expanded="false" title="필터 열기/닫기">⚙️ <span id="fltT">필터 선택</span> ▾</button>
     <input id="q" placeholder="헤드라인 검색…">
   </div>
@@ -521,12 +522,12 @@ const GROUP_COLOR={'기술주 실적':'#db2777','모빌리티 & 에너지':'#059
   '로컬 매크로':'#0891b2','중앙은행':'#4f46e5','지정학':'#dc2626'};
 const SECTIONS=[['시장','나스닥·S&P 급변 구간과 그때 나온 뉴스','#0f766e'],['산업','실적·모빌리티·메가테크·AI·암호화폐','#2563eb'],['매크로','미국·아시아·유럽 / 연준·ECB·BOJ','#0891b2'],['지정학','미국 중간선거·정계 / 이란 & 중동','#dc2626']];
 const WINDOW_H=12;   // 마지막 수집 시각 기준 직전 12시간
-let st={section:'산업',sel:new Set(),verdict:'ALL',region:'ALL',hideOp:true,q:'',ko:true,sort:'time'};
+let st={section:'산업',sel:new Set(),verdict:'ALL',region:'ALL',hideOp:true,hideLow:true,q:'',ko:true,sort:'time'};
 let raw=null,data=null,pollT=null;
 const STATIC=!!window.MBB_STATIC;   // 정적 배포(Cloudflare Pages): briefings/*.json 을 직접 읽음
 
-try{const s=JSON.parse(localStorage.getItem('mbb')||'{}');st.hideOp=s.hideOp??true;st.ko=s.ko??true;st.sort=s.sort||'time';st.back=s.back||'산업';st.section=s.section||'산업';if(st.section==='속보')st.section=st.back;}catch(e){}   // 접속하면 늘 미국 증시(속보는 버튼으로)
-const save=()=>{try{localStorage.setItem('mbb',JSON.stringify({hideOp:st.hideOp,ko:st.ko,sort:st.sort,section:st.section,back:st.back}));}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('mbb')||'{}');st.hideOp=s.hideOp??true;st.hideLow=s.hideLow??true;st.ko=s.ko??true;st.sort=s.sort||'time';st.back=s.back||'산업';st.section=s.section||'산업';if(st.section==='속보')st.section=st.back;}catch(e){}   // 접속하면 늘 미국 증시(속보는 버튼으로)
+const save=()=>{try{localStorage.setItem('mbb',JSON.stringify({hideOp:st.hideOp,hideLow:st.hideLow,ko:st.ko,sort:st.sort,section:st.section,back:st.back}));}catch(e){}};
 const fmt=d=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return `${p.month}-${p.day} ${p.hour}:${p.minute}`;};
 const esc=s=>(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 링크는 http·https 주소만 (javascript: 같은 주소가 섞여 들어와도 실행되지 않게)
@@ -557,10 +558,11 @@ function applyWindow(){
   const stats={total:0,VERIFIED:0,SINGLE:0,UNVERIFIED:0,rumor:0,opinion:0};
   const topics=raw.topics.map(t=>{
     const stories=t.stories.filter(s=>s.sources.some(x=>(x.published??s.last_seen??s.first_seen)>=cut));
-    for(const s of stories){stats.total++;stats[s.verdict]++;stats.rumor+=s.is_rumor;stats.opinion+=s.is_opinion;}
+    for(const s of stories){stats.low=(stats.low||0)+(lowCred(s)?1:0);stats.total++;stats[s.verdict]++;stats.rumor+=s.is_rumor;stats.opinion+=s.is_opinion;}
     return {...t,stories,count:stories.length};
   });
   data={...raw,topics,stats};
+  {const n=document.getElementById('hideLowN');if(n)n.textContent=stats.low?` (${stats.low}건)`:'';}
   document.getElementById('winlbl').textContent=`${fmt(new Date(cut*1000))} ~ ${fmt(new Date(end))} KST`;
   render();
   tick();
@@ -573,8 +575,11 @@ function tick(){
   document.getElementById('gen').textContent=`수집 ${ago<1?'방금':ago+'분 전'}`;
 }
 
+// 미확인 + 출처 1곳뿐(신뢰 매체 보도 없음): 오래된 기사 재게시·루머성 단독 기사가 많아 기본으로 숨김
+const lowCred=s=>s.verdict==='UNVERIFIED'&&(s.n_sources||1)<=1;
 function passes(s){
   if(st.hideOp&&s.is_opinion)return false;
+  if(st.hideLow&&st.verdict==='ALL'&&lowCred(s))return false;
   if(st.verdict!=='ALL'&&s.verdict!==st.verdict)return false;
   if(st.region!=='ALL'&&!s.regions.includes(st.region))return false;
   if(st.q){const q=st.q.toLowerCase();if(!s.sources.some(x=>x.headline.toLowerCase().includes(q))&&!(tr.get(s.headline)||'').includes(st.q))return false;}
@@ -866,12 +871,13 @@ function card(s,cat){
 
 document.getElementById('rbtn').onclick=load;
 document.getElementById('koBtn').onclick=()=>{st.ko=!st.ko;save();document.getElementById('koBtn').classList.toggle('on',st.ko);watchCards();renderMoves();if(st.section==='속보')renderFlash();if(st.section==='트렌드포스')renderTf();};
-function fltCount(){const n=(st.verdict!=='ALL')+(st.region!=='ALL')+(st.sort!=='time')+(!st.hideOp);
+function fltCount(){const n=(st.verdict!=='ALL')+(st.region!=='ALL')+(st.sort!=='time')+(!st.hideOp)+(!st.hideLow);
   document.getElementById('fltT').textContent=n?`필터 ${n}개 적용`:'필터 선택';document.getElementById('fltBtn').classList.toggle('on',n>0);}
 document.querySelector('.filters').onclick=e=>{
   const c=e.target.closest('.chip');if(!c)return;
   if(c.id==='fltBtn'){const f=document.querySelector('.filters'),o=f.classList.toggle('open');c.setAttribute('aria-expanded',o);return;}
   if(c.id==='hideOp'){st.hideOp=!st.hideOp;c.classList.toggle('on',st.hideOp);save();}
+  else if(c.id==='hideLow'){st.hideLow=!st.hideLow;c.classList.toggle('on',st.hideLow);save();}
   else if(c.dataset.v){st.verdict=c.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===c));}
   else if(c.dataset.s){st.sort=c.dataset.s;save();document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===c));}
   else if(c.dataset.r){st.region=c.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===c));}
@@ -905,7 +911,7 @@ document.getElementById('list').onclick=e=>{if(e.target.id==='clearSel'){st.sel.
 if(window.MBB_STATIC&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
   addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
 if(STATIC){document.getElementById('dashLink').remove();document.querySelector('.brand').href='./';}
-document.getElementById('hideOp').classList.toggle('on',st.hideOp);fltCount();
+document.getElementById('hideOp').classList.toggle('on',st.hideOp);document.getElementById('hideLow').classList.toggle('on',st.hideLow);fltCount();
 document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x.dataset.s===st.sort));
 document.getElementById('koBtn').classList.toggle('on',st.ko);
 // 방문자 수 (정적 배포에서만): 브라우저당 하루 1번만 집계
