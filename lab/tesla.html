@@ -41,12 +41,12 @@ th{font-family:inherit;color:var(--sub);font-weight:600}td:first-child,th:first-
 /* Top Picks Lab 안에 끼워 넣을 때(?embed=1): 제목 줄·바깥 여백을 없애고 높이를 부모에게 알림 */
 .embed header{display:none}.embed .wrap{padding:0;max-width:none}.embed,.embed body{background:transparent}.embed .card{box-shadow:none;border:0;border-top:1px solid var(--grid);border-radius:0;padding:12px 0;margin-bottom:0}.embed .card:first-of-type{border-top:0}
 #euTbl td.tot{font-weight:700}#euTbl tr.sum td{border-top:1px solid #d1d5db;font-weight:700}#euTbl tr.ref td{color:var(--sub)}
-#euTbl td:first-child{position:sticky;left:0;background:#fff;font-family:inherit}
+#cnTbl td:first-child,#cnTbl th:first-child,#euTbl td:first-child{position:sticky;left:0;background:#fff;font-family:inherit}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div><h1>미니 블벅 <b>랩</b> · 테슬라 판매</h1><div class="hsub">분기 인도량(라인업별)·유럽 국가별 월간 등록·에너지 저장 배치</div></div><a class="link" href="./">← 랩 메인</a></header>
+<header><div><h1>미니 블벅 <b>랩</b> · 테슬라 판매</h1><div class="hsub">분기 인도량(라인업별)·중국 월간 판매·유럽 국가별 월간 등록·에너지 저장 배치</div></div><a class="link" href="./">← 랩 메인</a></header>
 
 <div class="card"><h2>🚗 분기 인도량 · 라인업별</h2>
   <p class="note">테슬라 분기 생산·인도 발표 (SEC 공시 8-K 첨부문서) · 2022년까지 기타 = Model S/X, 2023년부터 Other Models(S/X·사이버트럭 등)</p>
@@ -54,6 +54,17 @@ th{font-family:inherit;color:var(--sub);font-weight:600}td:first-child,th:first-
   <div class="legend"><span><i style="background:var(--s1)"></i>Model 3/Y</span><span><i style="background:var(--s2)"></i>기타 모델</span></div>
   <div class="chart" id="dChart"></div>
   <details><summary>표로 보기</summary><div class="tbl" id="dTbl"></div></details>
+</div>
+
+<div class="card" id="cnCard"><h2>🇨🇳 중국 월간 판매 · 상하이 공장 수출</h2>
+  <p class="note"><b>국내 소매</b> = 중국 소비자에게 팔린 차 · <b>수출</b> = 상하이 공장에서 해외로 보낸 차 · 출처: 중국승용차협회(CPCA) 자료를 CnEVPost가 정리한 표 (2차 자료)</p>
+  <div class="kpis" id="cnKpi"></div>
+  <div class="legend"><span><i style="background:var(--s1)"></i>국내 소매</span><span><i style="background:var(--s2)"></i>수출</span></div>
+  <div class="chart" id="cnChart"></div>
+  <div class="tabs" id="cnTabs" style="margin-top:10px"></div>
+  <div class="tbl" id="cnTbl"></div>
+  <p class="note" style="margin-top:6px">셀 색 = 전년 같은 달 대비 (파랑 증가 · 빨강 감소) · 분기 첫 달은 수출에 물량을 돌려 국내 소매가 작게 나오는 편이라 한 달보다 분기로 보는 게 좋아요 · 수출분은 유럽 등록에도 잡힐 수 있어 유럽 숫자와 더하면 안 돼요</p>
+  <details><summary>출처·메모</summary><div id="cnSrc" style="font-size:12px"></div></details>
 </div>
 
 <div class="card" id="euCard"><h2>🇪🇺 유럽 국가별 월간 인도 (신규 등록 기준)</h2>
@@ -72,7 +83,7 @@ th{font-family:inherit;color:var(--sub);font-weight:600}td:first-child,th:first-
   <div class="chart" id="eChart"></div>
   <details><summary>표로 보기</summary><div class="tbl" id="eTbl"></div></details>
 </div>
-<p class="hsub">투자 권유 아님 · 원자료: SEC EDGAR(테슬라 공시) · 유럽 각국 등록 통계</p>
+<p class="hsub">투자 권유 아님 · 원자료: SEC EDGAR(테슬라 공시) · 중국승용차협회(CPCA, CnEVPost 정리) · 유럽 각국 등록 통계</p>
 </div>
 <script>
 if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add('embed');
@@ -225,13 +236,48 @@ function europe(E){
   $('euSrc').innerHTML='<ul style="padding-left:18px;margin:6px 0">'+C.concat(E.ref||[]).map(c=>`<li><b>${esc(c.name)}</b> — ${esc(c.note||'')} ${(c.src||[]).map((u,j)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${j+1}]</a>`).join(' ')}</li>`).join('')+'</ul>';
   europeChart();europeTable();
 }
+// ── 중국 월간: 국내 소매 + 상하이 공장 수출 ──
+let CN=null,cnYear=null;
+const cnPrev=i=>CN.months.indexOf((+CN.months[i].slice(0,4)-1)+CN.months[i].slice(4));
+const cnYoy=(a,i)=>{const p=cnPrev(i);return p>=0&&a[p]?(a[i]/a[p]-1)*100:null;};
+function chinaChart(){
+  const el=$('cnChart'),W=Math.max(320,el.clientWidth||640),H=280,pad={t:12,r:8,b:34,l:50},M=CN.months,n=M.length;
+  const {svg,tip}=frame(el,W,H,pad),max=niceMax(Math.max(...M.map((_,i)=>CN.retail[i]+CN.export[i])));
+  yAxis(svg,W,pad,H,max,v=>v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':v);
+  const bw=(W-pad.l-pad.r)/n,w=Math.max(5,bw*0.62),sy=v=>(H-pad.t-pad.b)*v/max,b=H-pad.b;
+  M.forEach((m,i)=>{const x=pad.l+bw*i+(bw-w)/2,h1=sy(CN.retail[i]),h2=sy(CN.export[i]);
+    add(svg,'rect',{x,y:b-h1,width:w,height:h1,fill:'var(--s1)'});
+    if(h2>2)add(svg,'path',{d:barPath(x,b-h1-h2,w,h2-2,4),fill:'var(--s2)'});
+    const mo=+m.slice(5);if(mo===1||mo===7)add(svg,'text',{x:x+w/2,y:b+14,'text-anchor':'middle',class:'ax'},mo===1?m.slice(0,4):m.slice(2).replace('-','.'));
+    const hit=add(svg,'rect',{x:pad.l+bw*i,y:pad.t,width:bw,height:b-pad.t,fill:'transparent',style:'cursor:pointer'}),y=a=>{const v=cnYoy(a,i);return v==null?'':` (${pct(v)})`;};
+    const on=()=>showTip(el,tip,(pad.l+bw*i+bw/2)/W*el.clientWidth,40,`<b>${m}</b><br>국내 소매 <b>${fmt(CN.retail[i])}</b>${y(CN.retail)}<br>수출 <b>${fmt(CN.export[i])}</b>${y(CN.export)}<br>합계 <b>${fmt(CN.retail[i]+CN.export[i])}</b>`);
+    hit.addEventListener('mouseenter',on);hit.addEventListener('touchstart',on,{passive:true});hit.addEventListener('mouseleave',()=>hideTip(tip));});
+}
+function china(D){
+  CN=D;const M=D.months,L=M.length-1,yrs=[...new Set(M.map(m=>m.slice(0,4)))],last=yrs[yrs.length-1];cnYear=cnYear||last;
+  const all=M.map((_,i)=>D.retail[i]+D.export[i]),idx=M.map((m,i)=>m.startsWith(cnYear)?i:-1).filter(i=>i>=0),cur=M.map((m,i)=>m.startsWith(last)?i:-1).filter(i=>i>=0);
+  const pair=(a,I)=>I.reduce((s,i)=>[s[0]+a[i],s[1]+(a[cnPrev(i)]||0)],[0,0]),chg=z=>z[1]?(z[0]/z[1]-1)*100:null;
+  const kp=(k,v,d)=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`,R=pair(D.retail,cur),X=pair(D.export,cur),span=`${last}년 1~${+M[L].slice(5)}월`,pb=D.bev_share[cnPrev(L)];
+  $('cnKpi').innerHTML=kp(`국내 소매 ${M[L]}`,fmt(D.retail[L]),`전년비 ${pct(cnYoy(D.retail,L))}`)+kp(`국내 소매 ${span}`,fmt(R[0]),`전년 동기 ${fmt(R[1])} · ${pct(chg(R))}`)
+    +kp(`수출 ${span}`,fmt(X[0]),`전년 동기 ${fmt(X[1])} · ${pct(chg(X))}`)+kp(`중국 순수 전기차 점유율 ${M[L]}`,D.bev_share[L].toFixed(2)+'%',`1년 전 ${pb.toFixed(2)}%`);
+  $('cnTabs').innerHTML=yrs.map(y=>`<button class="tab${y===cnYear?' on':''}" data-y="${y}">${y}년 월별</button>`).join('');
+  $('cnTabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;cnYear=b.dataset.y;china(CN);};
+  const cell=(a,i)=>{const c=cnYoy(a,i),o=c==null?0:Math.min(1,Math.abs(c)/100)*0.28;return `<td style="${c==null?'':`background:${c>=0?`rgba(42,120,214,${o})`:`rgba(227,73,72,${o})`}`}" title="${M[i]}${c==null?'':' · 전년비 '+pct(c)}">${fmt(a[i])}</td>`;};
+  const hasP=yrs.indexOf(cnYear)>0,row=(nm,a)=>{const z=pair(a,idx);return `<tr><td>${nm}</td>${idx.map(i=>cell(a,i)).join('')}<td><b>${fmt(z[0])}</b></td>${hasP?`<td>${pct(chg(z))}</td>`:''}</tr>`;};
+  $('cnTbl').innerHTML=`<table><tr><th>구분</th>${idx.map(i=>`<th>${+M[i].slice(5)}월</th>`).join('')}<th>합계</th>${hasP?'<th>전년 동기비</th>':''}</tr>`+row('국내 소매',D.retail)+row('수출',D.export)+row('소매+수출',all)
+    +`<tr><td style="color:var(--sub)">전기차 점유율</td>${idx.map(i=>`<td style="color:var(--sub)">${D.bev_share[i].toFixed(1)}%</td>`).join('')}<td></td>${hasP?'<td></td>':''}</tr></table>`;
+  $('cnSrc').innerHTML=`<p>${esc(D.note)} 전기차 점유율은 중국 순수 전기차(BEV) 소매 중 테슬라 비중이에요. 갱신 ${esc(D.updated)} ${D.src.map((u,j)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${j+1}]</a>`).join(' ')}</p>`;
+  chinaChart();
+}
 let QD=null;
-function drawAll(){if(QD){deliveries(QD);energy(QD);}if(EU)europeChart();}
+function drawAll(){if(QD){deliveries(QD);energy(QD);}if(EU)europeChart();if(CN)chinaChart();}
 fetch('tesla_q.json',{cache:'no-store'}).then(r=>r.json())
   .then(q=>{QD=q.quarters;kpis(QD);tables(QD);drawAll();})
   .catch(e=>{document.querySelector('.wrap').insertAdjacentHTML('beforeend',`<div class="card note">데이터를 불러오지 못했어요 (${esc(e.message)})</div>`);});
 fetch('tesla_eu.json',{cache:'no-store'}).then(r=>r.json()).then(europe)
   .catch(()=>{$('euCard').style.display='none';});   // 데이터 파일이 아직 없으면 카드 숨김
+fetch('tesla_cn.json',{cache:'no-store'}).then(r=>r.json()).then(china)
+  .catch(()=>{$('cnCard').style.display='none';});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawAll,150);});
 </script>
 </body>
