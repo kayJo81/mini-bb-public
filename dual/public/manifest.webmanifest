@@ -1,0 +1,17 @@
+{
+  "name": "쌍끌이 수급 — 외국인·기관 동반 순매수",
+  "short_name": "쌍끌이",
+  "description": "국내 주식 1·4·12주 외국인·기관 동반 순매수 종목을 매일 저녁 갱신",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

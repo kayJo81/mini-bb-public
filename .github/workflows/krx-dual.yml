@@ -1,0 +1,48 @@
+# 쌍끌이 수급(ssangkkeuri.pages.dev) 데이터 — 거래일 저녁 KRX 투자자별 순매수로 1·4·12주 외국인·기관 동반 순매수 종목을 계산해
+#   feeds/krx_dual.json(화면용)·feeds/krx_dual_hist.json(세 구간 모두 목록 이력)을 main 에 커밋
+#  · 화면은 raw.githubusercontent.com 에서 바로 읽으므로 재배포 없이 반영
+#  · 이 저장소는 GitHub schedule 이 불안정해 Cloudflare Worker(scheduler/)가 월~금 18:07 KST 에 dispatch 한다. 아래 cron 은 보조.
+# 필요한 저장소 Secrets 없음 (GITHUB_TOKEN 만 사용)
+name: krx-dual
+
+on:
+  schedule:
+    - cron: "25 9 * * 1-5"   # 18:25 KST 보조
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "기준일 YYYYMMDD (비우면 가장 최근 거래일)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: krx-dual
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Screen
+        env:
+          D: ${{ github.event.inputs.date }}
+        run: python3 -I scripts/krx_dual.py --out feeds ${D:+--date "$D"}
+      - name: Commit feeds
+        run: |
+          git add feeds/krx_dual.json feeds/krx_dual_hist.json
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git -c user.name="mini-bbterminal" -c user.email="actions@users.noreply.github.com" \
+            commit -qm "쌍끌이 수급 갱신 ($(python3 -c "import json;print(json.load(open('feeds/krx_dual.json'))['asof'])") 기준)"
+          for i in 1 2 3 4 5; do
+            git push -q origin HEAD:main && exit 0
+            git -c user.name="mini-bbterminal" -c user.email="actions@users.noreply.github.com" pull -q --rebase origin main
+          done
+          echo "::error::main 에 올리지 못했어요"; exit 1
