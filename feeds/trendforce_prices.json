@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T12:07:54+09:00",
+ "updated": "2026-12-29T15:59:23+09:00",
  "source": "TrendForce(DRAMeXchange) 공개 가격표",
  "note": "공식 데이터가 아니며 지연될 수 있어요. 점의 날짜는 페이지의 Last Update 날짜, s 는 계약가 세션(예 2H Sep).",
  "series": {
@@ -241,7 +241,7 @@
     {"t":"2026-12-23","s":"","avg":4.28,"high":4.5,"low":4.0,"chg":-1.38},
     {"t":"2026-12-24","s":"","avg":4.236,"high":4.45,"low":4.0,"chg":-1.03},
     {"t":"2026-12-28","s":"","avg":4.21,"high":4.4,"low":3.95,"chg":-0.61},
-    {"t":"2026-12-29","s":"","avg":4.18,"high":4.4,"low":3.9,"chg":-0.71}
+    {"t":"2026-12-29","s":"","avg":4.17,"high":4.4,"low":3.9,"chg":-0.95}
   ]},
   "dram_spot:DDR3 4Gb 512Mx8 1600/1866": {"name":"DDR3 4Gb 512Mx8 1600/1866","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":13.972,"high":21.0,"low":9.9,"chg":-0.75},
