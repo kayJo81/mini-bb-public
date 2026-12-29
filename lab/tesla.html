@@ -207,17 +207,19 @@ function europe(E){
   $('euLeg').innerHTML=top.map((c,k)=>`<span><i style="background:${EUC[k]}"></i>${esc(c.name)}</span>`).join('')+(rest.length?`<span><i style="background:${EUO}"></i>기타 ${rest.length}개국</span>`:'');
   $('euTabs').innerHTML=yrs.map(y=>`<button class="tab${y===euYear?' on':''}" data-y="${y}">${y}년 월별</button>`).join('');
   $('euTabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;euYear=b.dataset.y;europe(EU);};
-  // KPI: 올해 누계(전 국가 값이 있는 달까지) vs 전년 동기
-  const full=M.map((m,i)=>m.startsWith(last)&&C.every(c=>c.v[i]!=null)?i:-1).filter(i=>i>=0);
+  // KPI: 올해 누계(두 나라까지 빈칸 허용, 빈칸은 양쪽 해에서 함께 제외) vs 전년 동기
+  const full=M.map((m,i)=>m.startsWith(last)&&C.filter(c=>c.v[i]==null).length<=2?i:-1).filter(i=>i>=0);
   const lastFull=full.length?full[full.length-1]:null;
-  const sumIdx=(I)=>I.reduce((a,i)=>a+C.reduce((b,c)=>b+(c.v[i]||0),0),0);
-  const prevI=I=>I.map(i=>M.indexOf((+last-1)+M[i].slice(4))).filter(i=>i>=0);
+  const pv=i=>M.indexOf((+last-1)+M[i].slice(4)),both=(c,i)=>c.v[i]!=null&&pv(i)>=0&&c.v[pv(i)]!=null;
+  const pair=(I,L)=>I.reduce((s,i)=>L.reduce((z,c)=>both(c,i)?[z[0]+c.v[i],z[1]+c.v[pv(i)]]:z,s),[0,0]);
   let k='';
-  if(lastFull!=null){const I=M.map((m,i)=>m.startsWith(last)&&i<=lastFull?i:-1).filter(i=>i>=0),a=sumIdx(I),b=sumIdx(prevI(I));
-    k+=`<div class="kpi"><div class="k">${last}년 1~${+M[lastFull].slice(5)}월 (${C.length}개국)</div><div class="v">${fmt(a)}</div><div class="d">전년 동기 ${fmt(b)} · ${pct((a/b-1)*100)}</div></div>`;
-    const m1=sumIdx([lastFull]),m0=sumIdx(prevI([lastFull]));
-    k+=`<div class="kpi"><div class="k">${M[lastFull]} 한 달</div><div class="v">${fmt(m1)}</div><div class="d">전년비 ${pct((m1/m0-1)*100)}</div></div>`;
-    const best=C.map(c=>{const I=M.map((m,i)=>m.startsWith(last)&&i<=lastFull?i:-1).filter(i=>i>=0);const x=I.reduce((s,i)=>s+(c.v[i]||0),0),y=prevI(I).reduce((s,i)=>s+(c.v[i]||0),0);return {c,ch:y?(x/y-1)*100:null};}).filter(z=>z.ch!=null).sort((p,q)=>q.ch-p.ch);
+  const A=(E.ref||[]).find(r=>r.cc==='ACEA_EUR'),ai=A?A.v.reduce((z,v,i)=>v!=null?i:z,-1):-1;
+  if(ai>=0&&M[ai].startsWith(last)&&both(A,ai))k+=`<div class="kpi"><div class="k">유럽 전체 ${M[ai]} (ACEA)</div><div class="v">${fmt(A.v[ai])}</div><div class="d">전년비 ${pct((A.v[ai]/A.v[pv(ai)]-1)*100)}</div></div>`;
+  if(lastFull!=null){const I=M.map((m,i)=>m.startsWith(last)&&i<=lastFull?i:-1).filter(i=>i>=0),[a,b]=pair(I,C),miss=C.filter(c=>I.some(i=>c.v[i]==null)).map(c=>c.name);
+    k+=`<div class="kpi"><div class="k">${last}년 1~${+M[lastFull].slice(5)}월 (${C.length}개국)</div><div class="v">${fmt(a)}</div><div class="d">전년 동기 ${fmt(b)} · ${pct((a/b-1)*100)}${miss.length?`<br>${esc(miss.join('·'))} 빈 달 제외`:''}</div></div>`;
+    const [m1,m0]=pair([lastFull],C),mc=C.filter(c=>both(c,lastFull)).length;
+    k+=`<div class="kpi"><div class="k">${M[lastFull]} 한 달 (${mc}개국)</div><div class="v">${fmt(m1)}</div><div class="d">전년비 ${pct((m1/m0-1)*100)}</div></div>`;
+    const best=C.map(c=>{const I=M.map((m,i)=>m.startsWith(last)&&i<=lastFull?i:-1).filter(i=>i>=0);const [x,y]=pair(I,[c]);return {c,ch:y?(x/y-1)*100:null};}).filter(z=>z.ch!=null).sort((p,q)=>q.ch-p.ch);
     if(best.length)k+=`<div class="kpi"><div class="k">가장 많이 는 / 준 나라</div><div class="v" style="font-size:15px">${esc(best[0].c.name)} ${pct(best[0].ch)}</div><div class="d">${esc(best[best.length-1].c.name)} ${pct(best[best.length-1].ch)}</div></div>`;}
   $('euKpi').innerHTML=k+`<div class="kpi"><div class="k">자료 기준</div><div class="v" style="font-size:15px">${esc(E.updated||'')}</div><div class="d">최근 달은 일부 국가 미발표일 수 있음</div></div>`;
   $('euSrc').innerHTML='<ul style="padding-left:18px;margin:6px 0">'+C.concat(E.ref||[]).map(c=>`<li><b>${esc(c.name)}</b> — ${esc(c.note||'')} ${(c.src||[]).map((u,j)=>`<a href="${esc(u)}" target="_blank" rel="noopener">[${j+1}]</a>`).join(' ')}</li>`).join('')+'</ul>';
