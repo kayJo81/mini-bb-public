@@ -30,3 +30,14 @@ jobs:
         run: |
           npx --yes wrangler@3 pages project create "$CF_PROJECT" --production-branch=main 2>/dev/null || true
           npx --yes wrangler@3 pages deploy public --project-name="$CF_PROJECT" --branch=main --commit-dirty=true
+      # 배포 뒤 일봉 API 확인 (삼성전자 5일치) — 실패해도 배포는 그대로, 로그에만 남김
+      - name: Smoke test candle API
+        continue-on-error: true
+        run: |
+          for i in 1 2 3 4 5 6; do
+            out=$(curl -s -m 20 "https://ssangkkeuri.pages.dev/api/candle/005930?count=30")
+            echo "$out" | head -c 300; echo
+            echo "$out" | grep -q '"rows"' && exit 0
+            sleep 10
+          done
+          exit 1
