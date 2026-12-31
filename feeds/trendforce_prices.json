@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T12:07:53+09:00",
+ "updated": "2026-12-31T16:08:22+09:00",
  "source": "TrendForce(DRAMeXchange) 공개 가격표",
  "note": "공식 데이터가 아니며 지연될 수 있어요. 점의 날짜는 페이지의 Last Update 날짜, s 는 계약가 세션(예 2H Sep).",
  "series": {
@@ -127,7 +127,7 @@
     {"t":"2026-12-28","s":"","avg":64.5,"high":93.0,"low":36.0,"chg":-0.58},
     {"t":"2026-12-29","s":"","avg":63.625,"high":92.0,"low":36.0,"chg":-1.36},
     {"t":"2026-12-30","s":"","avg":61.75,"high":90.0,"low":35.0,"chg":-2.95},
-    {"t":"2026-12-31","s":"","avg":60.75,"high":90.0,"low":35.0,"chg":-1.62}
+    {"t":"2026-12-31","s":"","avg":60.625,"high":90.0,"low":35.0,"chg":-1.82}
   ]},
   "dram_spot:DDR4 16Gb (2Gx8) eTT": {"name":"DDR4 16Gb (2Gx8) eTT","group":"dram_spot","title":"DRAM Spot Price","unit":"USD","url":"https://www.trendforce.com/price/dram/dram_spot","pts":[
     {"t":"2026-11-05","s":"","avg":13.475,"high":14.5,"low":12.0,"chg":-0.74},
@@ -426,15 +426,18 @@
   ]},
   "flash_contract:NAND 128Gb 16Gx8 MLC": {"name":"NAND 128Gb 16Gx8 MLC","group":"flash_contract","title":"NAND Flash Contract Price in Memory Card/UFD","unit":"USD","url":"https://www.trendforce.com/price/flash/flash_spot","pts":[
     {"t":"2026-09-30","s":"2H Sep","avg":30.608,"high":30.8,"low":30.3,"chg":0.44},
-    {"t":"2026-10-30","s":"2H Oct","avg":30.608,"high":30.8,"low":30.3,"chg":0.0}
+    {"t":"2026-10-30","s":"2H Oct","avg":30.608,"high":30.8,"low":30.3,"chg":0.0},
+    {"t":"2026-11-30","s":"2H Nov","avg":28.17,"high":28.5,"low":27.5,"chg":-7.97}
   ]},
   "flash_contract:NAND 64Gb 8Gx8 MLC": {"name":"NAND 64Gb 8Gx8 MLC","group":"flash_contract","title":"NAND Flash Contract Price in Memory Card/UFD","unit":"USD","url":"https://www.trendforce.com/price/flash/flash_spot","pts":[
     {"t":"2026-09-30","s":"2H Sep","avg":23.528,"high":23.7,"low":23.3,"chg":0.44},
-    {"t":"2026-10-30","s":"2H Oct","avg":23.528,"high":23.7,"low":23.3,"chg":0.0}
+    {"t":"2026-10-30","s":"2H Oct","avg":23.528,"high":23.7,"low":23.3,"chg":0.0},
+    {"t":"2026-11-30","s":"2H Nov","avg":21.95,"high":22.5,"low":21.5,"chg":-6.71}
   ]},
   "flash_contract:NAND 32Gb 4Gx8 MLC": {"name":"NAND 32Gb 4Gx8 MLC","group":"flash_contract","title":"NAND Flash Contract Price in Memory Card/UFD","unit":"USD","url":"https://www.trendforce.com/price/flash/flash_spot","pts":[
     {"t":"2026-09-30","s":"2H Sep","avg":18.208,"high":18.4,"low":18.0,"chg":0.44},
-    {"t":"2026-10-30","s":"2H Oct","avg":18.208,"high":18.4,"low":18.0,"chg":0.0}
+    {"t":"2026-10-30","s":"2H Oct","avg":18.208,"high":18.4,"low":18.0,"chg":0.0},
+    {"t":"2026-11-30","s":"2H Nov","avg":17.46,"high":18.0,"low":17.1,"chg":-4.11}
   ]},
   "wafer_spot:512Gb TLC": {"name":"512Gb TLC","group":"wafer_spot","title":"Wafer Spot Price","unit":"USD","url":"https://www.trendforce.com/price/flash/flash_spot","pts":[
     {"t":"2026-10-26","s":"","avg":16.883,"high":19.0,"low":15.5,"chg":-9.19},
