@@ -125,7 +125,7 @@ year week day today amid may could""".split())
 
 def _chart(sym):
     r = requests.get(CHART.format(sym=sym), headers=HDR, timeout=15).json()["chart"]["result"][0]
-    q = r["indicators"]["quote"][0]["close"]
+    q = (r.get("indicators", {}).get("quote") or [{}])[0].get("close") or []   # 휴장일엔 선물 분봉이 빈 값으로 옴
     bars = [(t, c) for t, c in zip(r.get("timestamp") or [], q) if c]
     return bars, r.get("meta", {})
 
@@ -757,7 +757,15 @@ def build_moves(briefing, start_ts, end_ts, topics=None, mode="window"):
             bars[k] = f.result()[0]
         except Exception as e:
             print(f"[moves] {k}: {e}")
-    if "NQ" not in bars:
+    # 선물 분봉이 비면(신정 등 CME 휴장일 야후가 빈 값을 줌) 현물 지수로 대신 — 정규장 시간대만 있음
+    for k, alt in (("NQ", "%5ENDX"), ("ES", "%5EGSPC")):
+        if not bars.get(k):
+            try:
+                bars[k] = _chart(alt)[0]
+                print(f"[moves] {k} 선물 분봉 없음 → {alt} 로 대신")
+            except Exception as e:
+                print(f"[moves] {k} 대체 실패: {e}")
+    if not bars.get("NQ"):
         return None
     nq = bars["NQ"]
     topics = topics if topics is not None else briefing.get("topics", [])
